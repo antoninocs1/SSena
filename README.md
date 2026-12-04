@@ -39,6 +39,9 @@ Mantido do programa original:
 
 Novidades:
 
+- **Modo Simples / Completo** (no alto da tela, vale para todos os jogos): o Simples mostra só o essencial — 🎲 gerar,
+  volante, conferir e 📈 Resultados —; o Completo traz fixas, filtros, desdobramento, PA/PG, Probabilidades, Frequência e o editor completo.
+  Um gerador só: marcou dezenas suficientes no volante, o 🎲 passa a sortear entre as marcadas
 - **🎲 Números aleatórios** em destaque: jogo pronto em um clique (Surpresinha), sem marcar nada, com o gerador criptográfico do navegador (`crypto.getRandomValues`, sem viés); **✔ Marcar no volante** leva os números gerados (todos ou de um cartão só) para a matriz do jogo
 - **Trocar de jogo não apaga nada**: cada jogo fica aberto na sua própria janela (números gerados, aba, rolagem e conferência continuam lá ao voltar), e tudo é salvo na hora ao sair
 - **Guia de passos** (1 Marque → 2 Configure → 3 Gere → 4 Confira) que mostra o passo atual; sem dezenas marcadas, *Gerar cartões* oferece o sorteio no volante inteiro

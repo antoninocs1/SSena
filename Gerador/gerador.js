@@ -267,13 +267,16 @@
         fimEdicao();
     });
 
-    document.querySelectorAll(".seg-btn").forEach((btn) => btn.addEventListener("click", () => {
+    // Só os botões Marcar/Fixar do volante (há outros .seg-btn na tela: modo Simples/Completo, Resultados).
+    const segToque = document.querySelectorAll(".volante-card .seg-btn[data-modo]");
+    segToque.forEach((btn) => btn.addEventListener("click", () => {
         modoToque = btn.dataset.modo;
-        document.querySelectorAll(".seg-btn").forEach((b) => {
+        segToque.forEach((b) => {
             b.classList.toggle("on", b === btn);
             b.setAttribute("aria-checked", String(b === btn));
         });
         ui.volante.classList.toggle("modo-fixar", modoToque === "fixar");
+        $("lg-fixa").hidden = !S.fixas.length && modoToque !== "fixar";
         status(modoToque === "fixar" ? "Modo Fixar: as dezenas fixas entram em todos os cartões." : "Modo Marcar: toque nas dezenas para marcar ou desmarcar.");
     }));
 
@@ -294,7 +297,6 @@
         ui.chips.innerHTML = [
             `<span class="chip"><small>Marcadas</small>${todas.length}</span>`,
             f ? `<span class="chip chip-fixa"><small>Fixas</small>${f}</span>` : "",
-            `<span class="chip"><small>Máx. de cartões</small>${precisa < 0 ? "—" : P.fmtShort(maxCartoes)}</span>`,
             `<span class="chip"><small>${escapeHtml(nomeTop)} com ${k}</small>${P.fmtUmEm(pTop)}</span>`,
         ].join("");
 
@@ -308,6 +310,8 @@
             <div><span>Nº máximo de cartões C(${n}, ${Math.max(0, precisa)})</span><strong title="${precisa < 0 ? "" : P.fmtInt(maxCartoes)}">${precisa < 0 ? "—" : P.fmtShort(maxCartoes)}</strong></div>
             ${erros.map((e) => `<p class="aviso">${escapeHtml(e)}</p>`).join("")}`;
 
+        ajustarOrigem(todas.length);
+        $("lg-fixa").hidden = !f && !(modoToque === "fixar");
         $("k-max").textContent = LIVRE ? `máx. ${limites().kMax}` : R.apostaMin === R.apostaMax ? "(fixo)" : `${R.apostaMin} a ${R.apostaMax}`;
         if (S.aba === "probabilidades") renderProbabilidades();
         renderPassos();
@@ -565,7 +569,8 @@
         normalizar();
         const k = S.k, fixas = S.fixas.slice();
         let pool = S.marcadas.slice();
-        let modo = S.modo, qcPedido = S.qc;
+        // Modo Simples: sem filtros nem desdobramento (essas opções só aparecem no modo Completo).
+        let modo = simples ? "aleatorio" : S.modo, qcPedido = S.qc;
         const doVolante = () => universo().filter((t) => !fixas.includes(t));
         let pesos = null;
         if (opts.rapido) {
@@ -596,7 +601,7 @@
 
         const totalComb = P.binom(pool.length, precisa);
         const F = lerFiltros();
-        const filtrar = temFiltro(F);
+        const filtrar = !simples && temFiltro(F);
         const montar = (combo) => [...fixas, ...combo].sort(cmpTok);
         let cartoes = [];
         let repetidos = 0, rejeitados = 0;
@@ -683,18 +688,45 @@
         for (let k = L.kMin; k <= Math.min(L.kMax, L.kMin + 40); k++) opcoes.push(k);
         sorte.k.innerHTML = opcoes.map((k) => `<option value="${k}"${k === S.k ? " selected" : ""}>${k}</option>`).join("");
         sorte.k.disabled = opcoes.length === 1;
-        sorte.qtd.value = String(S.sorteQtd || 1);
-        if (sorte.qtd.selectedIndex < 0) sorte.qtd.value = "1";
+        // Uma só quantidade de cartões para os dois geradores (painel 🎲 e Configuração).
+        if (![...sorte.qtd.options].some((o) => o.value === String(S.qc))) {
+            [...sorte.qtd.querySelectorAll(".extra")].forEach((o) => o.remove());
+            const o = new Option(P.fmtInt(S.qc), String(S.qc));
+            o.className = "extra";
+            const depois = [...sorte.qtd.options].find((x) => Number(x.value) > S.qc);
+            sorte.qtd.add(o, depois || null);
+        }
+        sorte.qtd.value = String(S.qc);
         sorte.origem.value = S.sorteOrigem || "volante";
     };
     sorte.k.addEventListener("change", () => { S.k = Number(sorte.k.value); mudouConfig(); });
-    sorte.qtd.addEventListener("change", () => { S.sorteQtd = Number(sorte.qtd.value); save(); });
+    sorte.qtd.addEventListener("change", () => { S.qc = Number(sorte.qtd.value); mudouConfig(); });
     sorte.origem.addEventListener("change", () => { S.sorteOrigem = sorte.origem.value; save(); });
+
+    /**
+     * Um gerador só: ao marcar dezenas suficientes no volante, o painel 🎲 passa a sortear entre as marcadas;
+     * ao limpar o volante, volta para o volante inteiro. Só muda na passagem (respeita a escolha do usuário).
+     */
+    let marcadasAntes = null;
+    const ajustarOrigem = (m) => {
+        const antes = marcadasAntes;
+        marcadasAntes = m;
+        if (antes === null) return;
+        let nova = null;
+        if (antes < S.k && m >= S.k && S.sorteOrigem === "volante") nova = "marcadas";
+        if (antes > 0 && m === 0 && S.sorteOrigem === "marcadas") nova = "volante";
+        if (!nova) return;
+        S.sorteOrigem = nova;
+        sorte.origem.value = nova;
+        sorte.origem.classList.remove("piscar");
+        void sorte.origem.offsetWidth;
+        sorte.origem.classList.add("piscar");
+    };
     $("btn-sorte").addEventListener("click", () => {
         if (sorte.origem.value === "marcadas" && !S.marcadas.length && !S.fixas.length) {
             return alerta("Não há dezenas marcadas. Escolha “Todo o volante” ou marque as dezenas primeiro.");
         }
-        gerar({ rapido: true, qc: Number(sorte.qtd.value) || 1, origem: sorte.origem.value });
+        gerar({ rapido: true, qc: S.qc, origem: sorte.origem.value });
     });
 
     /** Mostra em destaque os cartões que acabaram de ser gerados. */
@@ -1207,11 +1239,33 @@
     window.addEventListener("pagehide", salvarJa);
     document.addEventListener("visibilitychange", () => { if (document.hidden) salvarJa(); });
 
+    // ---------- Modo Simples / Completo (vale para todos os jogos) ----------
+    const UI_KEY = "ssena-ui";
+    let simples = (localStorage.getItem(UI_KEY) || "simples") !== "completo";
+    const aplicarUI = () => {
+        document.documentElement.classList.toggle("ui-simples", simples);
+        document.querySelectorAll("[data-ui]").forEach((b) => {
+            const on = (b.dataset.ui === "simples") === simples;
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-checked", String(on));
+        });
+        if (simples && (S.aba === "probabilidades" || S.aba === "frequencia")) mostrarAba("cartoes");
+        else if (S.aba === "resultados") RESULTADOS?.render();
+    };
+    const definirUI = (modo) => {
+        simples = modo !== "completo";
+        try { localStorage.setItem(UI_KEY, simples ? "simples" : "completo"); } catch { /* indisponível */ }
+        aplicarUI();
+        toast(simples ? "Modo Simples: só o essencial" : "Modo Completo: todas as ferramentas e cálculos");
+    };
+    document.querySelectorAll("[data-ui]").forEach((b) => b.addEventListener("click", () => definirUI(b.dataset.ui)));
+    window.addEventListener("storage", (e) => { if (e.key === UI_KEY) { simples = e.newValue !== "completo"; aplicarUI(); } });
+
     // ---------- Aba Resultados (histórico de concursos, em resultados.js) ----------
     const RESULTADOS = window.SSENA_RESULTADOS?.({
         S, JOGO, R, P, $, fmt, universo, cmpTok, escapeHtml, ask, alerta, toast, status, save,
         marcarNoVolante, lerCartoes, baixar, copiar, mostrarAba, aplicarConferencia, faixas, dataHora,
-        gerar, aleatorio, amostraPonderada,
+        gerar, aleatorio, amostraPonderada, definirUI, simples: () => simples,
     }) || null;
     if (!RESULTADOS) {
         document.querySelector('.aba[data-aba="resultados"]')?.remove();
@@ -1231,5 +1285,6 @@
     renderVolante();
     atualizarContagem();
     mostrarAba(S.aba || "cartoes");
+    aplicarUI();
     if (S.ultimos?.length) mostrarSorteados(S.ultimos, S.ultimosRapido, S.ultimosTotal || S.ultimos.length, false);
 })();

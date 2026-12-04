@@ -142,12 +142,11 @@
             <dl class="rules">${regras}</dl>
             <h3>Como usar</h3>
             <ol class="howto">
-                <li>Com pressa? Use <strong>🎲 Números aleatórios</strong>: o jogo sai pronto em um clique.</li>
-                <li>Ou marque as dezenas no volante (toque de novo para desmarcar; arraste para marcar várias).</li>
-                <li>Opcional: use <strong>📌 Fixar</strong> para dezenas que devem estar em todos os cartões.</li>
-                <li>Escolha quantas dezenas por cartão e quantos cartões, e toque em <strong>Gerar cartões</strong>.</li>
-                <li>Depois do sorteio, use <strong>Conferir</strong> e digite as dezenas sorteadas.</li>
-                ${game.historico ? `<li>Na aba <strong>📈 Resultados</strong>: todos os concursos, as dezenas que mais saíram e as <strong>Dezenas para jogar</strong>, que vão direto para o volante.</li>` : ""}
+                <li>Toque em <strong>🎲 Gerar números</strong>: o jogo sai pronto.</li>
+                <li>Quer escolher? Marque as dezenas no volante — o sorteio passa a usar só as marcadas.</li>
+                ${game.historico ? `<li>Em <strong>📈 Resultados</strong>, veja as dezenas que mais saíram e leve-as para o volante com <strong>✔ Marcar</strong>.</li>` : ""}
+                <li>Depois do sorteio, toque em <strong>🎯 Conferir</strong>.</li>
+                <li>Fixas, filtros, desdobramento, PA/PG e todos os cálculos: modo <strong>Completo</strong>, no alto da tela.</li>
             </ol>
             <p class="hint">Tudo fica salvo neste navegador, separado por jogo.</p>
         `;

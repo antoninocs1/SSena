@@ -8,7 +8,7 @@
 window.SSENA_RESULTADOS = (G) => {
     "use strict";
     const { S, JOGO, R, P, $, fmt, universo, escapeHtml, ask, alerta, toast, status, save,
-        marcarNoVolante, lerCartoes, baixar, copiar, aplicarConferencia, faixas, gerar, amostraPonderada } = G;
+        marcarNoVolante, lerCartoes, baixar, copiar, aplicarConferencia, faixas, gerar, amostraPonderada, definirUI, simples } = G;
     const H = JOGO.historico;
     if (!H || R.livre || R.sorteios === 2) return null;
 
@@ -52,6 +52,7 @@ window.SSENA_RESULTADOS = (G) => {
     let carregado = false, carregando = null, erroArquivo = false, verificado = false, baixando = false;
     let mostrar = 30;             // linhas da tabela de concursos
     let confHist = null;          // resultado de "conferir meus cartões no histórico"
+    let matAberta = null;         // "A matemática por trás" aberta? (null = padrão do modo da tela)
 
     const carregar = () => {
         if (carregado) return Promise.resolve();
@@ -411,8 +412,8 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         const acoes = `
             <div class="res-acoes">
                 <button type="button" class="btn" data-acao="atualizar" ${baixando ? "disabled" : ""} title="Buscar os concursos novos no site da CAIXA">⟳ Atualizar (CAIXA)</button>
-                <button type="button" class="btn" data-acao="importar" title="Importar a planilha “Download de resultados” da CAIXA (.xlsx) ou um arquivo CSV">📂 Importar planilha</button>
-                <button type="button" class="btn" data-acao="exportar" title="Baixar todos os resultados em CSV (Excel)">💾 Baixar CSV</button>
+                <button type="button" class="btn avancado" data-acao="importar" title="Importar a planilha “Download de resultados” da CAIXA (.xlsx) ou um arquivo CSV">📂 Importar planilha</button>
+                <button type="button" class="btn avancado" data-acao="exportar" title="Baixar todos os resultados em CSV (Excel)">💾 Baixar CSV</button>
             </div>`;
         const prog = `<p class="res-prog" id="res-prog">${baixando ? "Buscando resultados na CAIXA…" : ""}</p>`;
         // De onde vêm as planilhas: página do jogo no site da CAIXA → "Download de resultados".
@@ -424,7 +425,8 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                     ${H.pagina ? `<li><strong>Pela planilha:</strong> abra a página da ${escapeHtml(JOGO.title)} no site da CAIXA —
                         <a href="${H.pagina}" target="_blank" rel="noopener">${H.pagina}</a> —, toque em <strong>“Download de resultados”</strong>,
                         salve a planilha (.xlsx) e abra-a aqui em <strong>📂 Importar planilha</strong>.</li>` : `<li><strong>Por arquivo:</strong> importe um CSV com uma linha por concurso (concurso; data; dezenas) em <strong>📂 Importar planilha</strong>.</li>`}
-                    <li>Os concursos ficam guardados neste aparelho; <strong>💾 Baixar CSV</strong> salva tudo para abrir no Excel.</li>
+                    <li>Os concursos ficam guardados neste aparelho; no modo Completo, <strong>💾 Baixar CSV</strong> salva tudo para abrir no Excel.</li>
+                    <li>Fonte: resultados oficiais da CAIXA. O SSena não tem ligação com a CAIXA; confira sempre o resultado oficial.</li>
                 </ol>
             </details>`;
         if (!todos.length) {
@@ -470,7 +472,7 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
             <div class="res-head">
                 <div>
                     <h3>Resultados da ${escapeHtml(JOGO.title)}</h3>
-                    <p class="dica">${plural(todos.length, "concurso", "concursos")} guardados · ${todos[0].data} a ${ult.data}${todos.length < ult.n ? ` · faltam ${P.fmtInt(ult.n - todos.length)} concursos antigos` : ""}</p>
+                    ${todos.length < ult.n ? `<p class="dica">Faltam ${P.fmtInt(ult.n - todos.length)} concursos antigos: importe a planilha da CAIXA para completar.</p>` : ""}
                 </div>
                 ${acoes}
             </div>
@@ -490,7 +492,7 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 <div class="res-sug-head">
                     <div>
                         <h4>🍀 Dezenas para jogar</h4>
-                        <p class="dica">Como a planilha: escolhe as dezenas pelo histórico do período e marca no volante. Depois é só gerar os cartões.</p>
+                        <p class="dica">Escolhidas pelo histórico do período. Marque no volante e gere os cartões.</p>
                     </div>
                     <div class="res-sug-ctrl">
                         <label class="campo">Critério<select data-campo="criterio">${opcoes(Object.entries(CRITERIOS), S.res.criterio)}</select></label>
@@ -500,8 +502,8 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 <div class="bolas res-sug-bolas">${sug.map((t) => `<span class="bola cheia">${t}</span>`).join("")}</div>
                 <div class="marcar-bar">
                     <button type="button" class="btn marcar-btn" data-acao="marcar">✔ Marcar estas ${sug.length} dezenas no volante</button>
-                    <span>Com ${sug.length} dezenas marcadas e cartões de ${kCart}, o desdobramento completo tem
-                        C(${sug.length}, ${kCart}) = <strong>${P.fmtInt(combos)}</strong> ${combos === 1n ? "cartão" : "cartões"}.</span>
+                    <span>${sug.length > kCart ? `Com ${sug.length} dezenas e cartões de ${kCart}, dá para montar
+                        C(${sug.length}, ${kCart}) = <strong>${P.fmtInt(combos)}</strong> cartões diferentes.` : `As ${sug.length} dezenas formam um cartão de ${kCart}.`}</span>
                     <span class="res-sug-mais">
                         ${ALEATORIOS.has(S.res.criterio) ? `<button type="button" class="btn mini" data-acao="resortear">🎲 Sortear outra vez</button>` : ""}
                         <button type="button" class="btn mini" data-acao="gerar-sug" title="Marca estas dezenas no volante e gera os cartões com a configuração atual">✨ Gerar cartões com elas</button>
@@ -518,7 +520,7 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                     </div>
                     <p class="dica">Cor mais forte = saiu mais vezes no período. Contorno = dezenas para jogar.</p>
                 </div>
-                <div class="res-tabela">
+                <div class="res-tabela avancado">
                     <div class="seg res-ordem" role="group" aria-label="Ordenar">
                         ${[["freq", "Mais sorteadas"], ["menos", "Menos"], ["atraso", "Atraso"], ["dezena", "Dezena"]].map(([v, t]) => `<button type="button" class="seg-btn${S.res.ordem === v ? " on" : ""}" data-ordem="${v}">${t}</button>`).join("")}
                     </div>
@@ -532,7 +534,8 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 </div>
             </div>
 
-            <h4 class="res-tit">📐 A matemática por trás</h4>
+            <details class="res-math"${(matAberta ?? !simples()) ? " open" : ""}>
+            <summary><span class="res-tit">📐 A matemática por trás</span> <small>valor esperado, desvio padrão, qui-quadrado, atraso (PG) e soma (PA)</small></summary>
             <ul class="mat res-mat">
                 <li><strong>Valor esperado</strong> — cada dezena sai num concurso com probabilidade p = b/a = ${b}/${a} = ${nf1(p, 4)}.
                     Em n = ${P.fmtInt(st.n)} concursos, espera-se E = n·p = <strong>${nf1(st.E)}</strong> vezes para cada dezena
@@ -553,9 +556,14 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 <li><strong>Pares</strong> — esperado b·(pares do volante)/a = ${nf1(st.paresE, 2)} por concurso; no período: <strong>${nf1(st.pares, 2)}</strong>.</li>
                 ${st.n > 1 ? `<li><strong>Repetidas do concurso anterior</strong> (média da hipergeométrica b·b/a) — esperado ${nf1(st.repE, 2)}; no período: <strong>${nf1(st.rep, 2)}</strong>.</li>` : ""}
             </ul>
+            <p class="dica">A teoria completa está no <strong>Tutorial de Matemática</strong>, capítulo 13 (menu do SSena).</p>
+            </details>
             <p class="res-aviso">⚠️ Cada sorteio é independente: o passado não muda a probabilidade do próximo concurso — todas as dezenas continuam com a mesma chance (${pct(p)})
                 e todos os cartões com a mesma probabilidade. Use as estatísticas como <em>critério de escolha</em>, não como previsão.</p>
 
+            <p class="so-simples dica res-mais">Tabela completa, conferência dos cartões em todos os concursos, lista de concursos e importação da planilha:
+                <button type="button" class="link" data-acao="completo">abrir o modo Completo</button>.</p>
+            <div class="avancado res-extra">
             <h4 class="res-tit" id="res-conf">🎯 Seus cartões no histórico</h4>
             <p>Confere os cartões do editor em todos os ${plural(st.n, "concurso", "concursos")} do período: quantas vezes cada faixa teria sido premiada.</p>
             <button type="button" class="btn" data-acao="conf-hist">🎯 Conferir meus cartões no período</button>
@@ -580,11 +588,12 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 </table>
             </div>
             ${L.length > mostrar ? `<button type="button" class="btn" data-acao="mais">Mostrar mais 100 (de ${P.fmtInt(L.length)})</button>` : ""}
-            <p class="dica">Nos concursos, as dezenas preenchidas são as “dezenas para jogar” escolhidas acima.</p>`}
-            <p class="dica res-fonte">Fonte: resultados oficiais da CAIXA${H.pagina ? ` — <a href="${H.pagina}" target="_blank" rel="noopener">${H.pagina}</a> (Download de resultados)` : ""} (arquivo do app${todos.some((c) => !daBase.has(c.n)) ? " + concursos baixados/importados neste aparelho" : ""}). O SSena não tem ligação com a CAIXA; confira sempre o resultado oficial.</p>`;
+            <p class="dica">Nos concursos, as dezenas preenchidas são as “dezenas para jogar” escolhidas acima.</p>
+            </div>`}`;
     };
 
     // ---------- Eventos (delegados: a aba é redesenhada a cada mudança) ----------
+    box.addEventListener("toggle", (e) => { if (e.target.classList?.contains("res-math")) matAberta = e.target.open; }, true);
     box.addEventListener("change", (e) => {
         const campo = e.target.dataset.campo;
         if (!campo) return;
@@ -609,6 +618,7 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         const st = () => calcular(periodo());
         switch (el.dataset.acao) {
             case "atualizar": atualizar(false); break;
+            case "completo": definirUI("completo"); break;
             case "importar": $("file-resultados").click(); break;
             case "exportar": exportar(); break;
             case "mais": mostrar += 100; render(); break;

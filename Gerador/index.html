@@ -30,10 +30,14 @@
                 </div>
             </div>
             <div class="chips" id="chips" aria-live="polite"></div>
+            <div class="seg ui-modo" role="radiogroup" aria-label="Modo da tela">
+                <button type="button" class="seg-btn" data-ui="simples" role="radio" title="Só o essencial: gerar, marcar, conferir e resultados">Simples</button>
+                <button type="button" class="seg-btn" data-ui="completo" role="radio" title="Todas as ferramentas: fixas, filtros, desdobramento, PA/PG, probabilidades e frequência">Completo</button>
+            </div>
         </header>
 
         <!-- Guia: o que fazer agora (toque num passo para ir até ele) -->
-        <ol class="passos" id="passos" aria-label="Passo a passo">
+        <ol class="passos avancado" id="passos" aria-label="Passo a passo">
             <li data-passo="1" title="Toque nas dezenas do volante (ou use 🎲 Números aleatórios)"><b>1</b> Marque as dezenas</li>
             <li data-passo="2" title="Escolha quantas dezenas por cartão e quantos cartões"><b>2</b> Ajuste a configuração</li>
             <li data-passo="3" title="Gere os cartões com as dezenas marcadas"><b>3</b> Gere os cartões</li>
@@ -45,7 +49,7 @@
             <div class="sorte-head">
                 <div class="sorte-txt">
                     <h2 id="sorte-titulo">🎲 Números aleatórios</h2>
-                    <p>Jogo pronto em um clique, sem precisar marcar nada. Sorteio com o gerador criptográfico do navegador: todas as dezenas têm a mesma chance.</p>
+                    <p>Jogo pronto em um clique. Marcou dezenas no volante? O sorteio usa só as marcadas.</p>
                 </div>
                 <div class="sorte-ctrl">
                     <label class="campo"><span>Cartões</span>
@@ -74,7 +78,7 @@
             <div class="card volante-card">
                 <div class="card-head">
                     <h2>Dezenas escolhidas</h2>
-                    <div class="seg" role="radiogroup" aria-label="O que o toque faz no volante">
+                    <div class="seg avancado" role="radiogroup" aria-label="O que o toque faz no volante">
                         <button type="button" class="seg-btn on" data-modo="marcar" role="radio" aria-checked="true" title="Toque marca ou desmarca a dezena (arraste com o mouse para marcar várias)">✔ Marcar</button>
                         <button type="button" class="seg-btn" data-modo="fixar" role="radio" aria-checked="false" title="Toque fixa a dezena: ela entra em todos os cartões gerados">📌 Fixar</button>
                     </div>
@@ -82,23 +86,23 @@
                 <div class="volante" id="volante" role="group" aria-label="Volante de dezenas"></div>
                 <div class="legenda">
                     <span><i class="lg lg-marcada"></i> marcada</span>
-                    <span><i class="lg lg-fixa"></i> fixa (em todos os cartões)</span>
+                    <span id="lg-fixa" hidden><i class="lg lg-fixa"></i> fixa (em todos os cartões)</span>
                     <span id="lg-sorteada" hidden><i class="lg lg-sorteada"></i> sorteada <button type="button" class="link" id="btn-ocultar-sorteio" title="Tirar o destaque das dezenas sorteadas">ocultar</button></span>
                 </div>
                 <div class="acoes">
                     <button type="button" class="btn" id="btn-limpar" title="Desmarca todas as dezenas (Limpa Dezenas)">🧹 Limpar</button>
-                    <button type="button" class="btn" id="btn-todas" title="Marca todas as dezenas do volante (Selecionar Todas Dezenas)">☑ Todas</button>
-                    <button type="button" class="btn" id="btn-inverter" title="Marca as desmarcadas e desmarca as marcadas (Inverter Seleção)">⇄ Inverter</button>
-                    <button type="button" class="btn" id="btn-inserir" title="Digita uma lista de dezenas para marcar (Inserir Dezenas)">⌨ Inserir</button>
-                    <button type="button" class="btn" id="btn-aleatorias" title="Sorteia uma quantidade de dezenas e marca no volante (Gerar Dezenas Aleatórias)">🎲 Aleatórias</button>
-                    <button type="button" class="btn" id="btn-progressao" title="Marca dezenas em progressão aritmética (PA) ou geométrica (PG)">📐 PA/PG</button>
-                    <button type="button" class="btn" id="btn-frequentes" title="Marca as dezenas que mais aparecem nos cartões do editor">🔥 Mais usadas</button>
+                    <button type="button" class="btn avancado" id="btn-todas" title="Marca todas as dezenas do volante (Selecionar Todas Dezenas)">☑ Todas</button>
+                    <button type="button" class="btn avancado" id="btn-inverter" title="Marca as desmarcadas e desmarca as marcadas (Inverter Seleção)">⇄ Inverter</button>
+                    <button type="button" class="btn avancado" id="btn-inserir" title="Digita uma lista de dezenas para marcar (Inserir Dezenas)">⌨ Inserir</button>
+                    <button type="button" class="btn avancado" id="btn-aleatorias" title="Sorteia uma quantidade de dezenas e marca no volante (Gerar Dezenas Aleatórias)">🎲 Aleatórias</button>
+                    <button type="button" class="btn avancado" id="btn-progressao" title="Marca dezenas em progressão aritmética (PA) ou geométrica (PG)">📐 PA/PG</button>
+                    <button type="button" class="btn avancado" id="btn-frequentes" title="Marca as dezenas que mais aparecem nos cartões do editor">🔥 Mais usadas</button>
                 </div>
                 <p class="marcadas" id="marcadas"></p>
             </div>
 
             <!-- Configuração -->
-            <div class="card config-card">
+            <div class="card config-card avancado">
                 <div class="card-head"><h2>Configuração</h2></div>
                 <div class="campos">
                     <label class="campo">
@@ -155,8 +159,8 @@
             <div class="abas" role="tablist">
                 <button type="button" class="aba on" role="tab" data-aba="cartoes" aria-selected="true">Cartões <small id="n-cartoes"></small></button>
                 <button type="button" class="aba" role="tab" data-aba="conferencia" aria-selected="false">Conferência</button>
-                <button type="button" class="aba" role="tab" data-aba="probabilidades" aria-selected="false">Probabilidades</button>
-                <button type="button" class="aba" role="tab" data-aba="frequencia" aria-selected="false">Frequência</button>
+                <button type="button" class="aba avancado" role="tab" data-aba="probabilidades" aria-selected="false">Probabilidades</button>
+                <button type="button" class="aba avancado" role="tab" data-aba="frequencia" aria-selected="false">Frequência</button>
                 <button type="button" class="aba aba-res" role="tab" data-aba="resultados" aria-selected="false">📈 Resultados</button>
             </div>
 
@@ -166,13 +170,13 @@
                 <button type="button" class="tb" id="tb-limpar" title="Limpar o editor">🗑 <span>Limpar</span></button>
                 <button type="button" class="tb" id="tb-copiar" title="Copiar o texto">📋 <span>Copiar</span></button>
                 <button type="button" class="tb" id="tb-compartilhar" title="Compartilhar (WhatsApp, e-mail…)">📤 <span>Compartilhar</span></button>
-                <button type="button" class="tb" id="tb-baixar" title="Salvar em arquivo .txt">💾 <span>Salvar .txt</span></button>
-                <button type="button" class="tb" id="tb-abrir" title="Abrir um arquivo .txt de cartões">📂 <span>Abrir</span></button>
-                <button type="button" class="tb" id="tb-csv" title="Exportar para o Excel (.csv)">📊 <span>Excel</span></button>
+                <button type="button" class="tb avancado" id="tb-baixar" title="Salvar em arquivo .txt">💾 <span>Salvar .txt</span></button>
+                <button type="button" class="tb avancado" id="tb-abrir" title="Abrir um arquivo .txt de cartões">📂 <span>Abrir</span></button>
+                <button type="button" class="tb avancado" id="tb-csv" title="Exportar para o Excel (.csv)">📊 <span>Excel</span></button>
                 <button type="button" class="tb" id="tb-imprimir" title="Imprimir">🖨 <span>Imprimir</span></button>
-                <span class="tb-sep"></span>
-                <button type="button" class="tb" id="tb-localizar" title="Localizar e substituir (Ctrl+F)">🔍 <span>Localizar</span></button>
-                <button type="button" class="tb" id="tb-estatisticas" title="Estatísticas do editor">ℹ <span>Estatísticas</span></button>
+                <span class="tb-sep avancado"></span>
+                <button type="button" class="tb avancado" id="tb-localizar" title="Localizar e substituir (Ctrl+F)">🔍 <span>Localizar</span></button>
+                <button type="button" class="tb avancado" id="tb-estatisticas" title="Estatísticas do editor">ℹ <span>Estatísticas</span></button>
                 <input type="file" id="file-abrir" accept=".txt,.csv,text/plain" hidden>
             </div>
 
