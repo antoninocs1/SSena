@@ -371,9 +371,8 @@ textarea {
 .res-math summary small { color: var(--text-dim); }
 .res-math[open] summary { margin-bottom: 8px; }
 .res-mais .link { font-size: inherit; }
-.res-como { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; background: var(--bg-elev); font-size: 13px; }
-.res-como summary { cursor: pointer; font-weight: 600; }
-.res-como ol { margin: 8px 0 2px; padding-left: 20px; display: grid; gap: 4px; line-height: 1.45; }
+.res-como { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; background: var(--bg-elev); font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.res-periodo .campo select { min-width: 200px; }
 .res-como a, .res-fonte a { color: var(--jogo); word-break: break-all; }
 .resultados > .btn { justify-self: start; }
 

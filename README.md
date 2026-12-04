@@ -53,7 +53,7 @@ Novidades:
 - Conferência da **Dupla-Sena** com 2 sorteios, faixas de prêmio por jogo, lista dos cartões premiados e destaque das sorteadas no volante
 - Aba **Probabilidades** com o cálculo de cada faixa, números binomiais, progressões e chance de ganhar jogando várias vezes
 - **📈 Resultados** (Mega-Sena, Quina e Lotofácil com todo o histórico; Lotomania, Timemania e Dia de Sorte pela CAIXA):
-  a planilha “Dezenas que mais saíram” dentro do app — período por ano ou últimos concursos, frequência, %, desvio (σ),
+  a planilha “Dezenas que mais saíram” dentro do app — **Calcular a partir de** um ano (até o último concurso) ou dos últimos concursos, frequência, %, desvio (σ),
   atraso e maior atraso de cada dezena, mapa de calor, teste qui-quadrado, soma (PA), pares e repetidas do concurso anterior
 - **Dezenas para jogar**: quentes, frias, atrasadas, equilibrado ou 🎲 aleatório ponderado pelo histórico →
   **✔ Marcar no volante** ou **✨ Gerar cartões com elas**; no painel 🎲 Números aleatórios, a opção **Ponderado pelo histórico**
@@ -88,7 +88,7 @@ Os concursos ficam em `dados/<jogo>.csv` (`concurso;data;b1;…;bN;ganhadores`),
 Para atualizar:
 
 - **No app:** a aba 📈 Resultados busca sozinha os concursos novos na API de resultados da CAIXA (⟳ Atualizar) e
-  também abre a planilha `.xlsx` baixada da CAIXA (📂 Importar planilha). Fica guardado no navegador.
+  também abre a planilha `.xlsx` baixada da CAIXA (📂 Carregar planilha da CAIXA). Fica guardado no navegador.
 - **No projeto:** salve as planilhas em `Download_de_Resultados/` (Mega-Sena.xlsx, Quina.xlsx, Lotofácil.xlsx) e rode
   `npm run importar` (Python com openpyxl), ou `npm run resultados` para completar os CSV direto pela API da CAIXA.
 

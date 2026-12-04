@@ -231,9 +231,13 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         if (!lidos.length) {
             return alerta(`Nenhum concurso encontrado em “${file.name}”.\n\nCada linha precisa ter: concurso; data (dd/mm/aaaa); as ${b} dezenas sorteadas — como na planilha “Download de resultados” da CAIXA (.xlsx) ou no arquivo de 💾 Baixar CSV.`, "Importar resultados");
         }
+        const antes = todos.length;
         juntar(lidos);
         render();
-        toast(`${plural(lidos.length, "concurso importado", "concursos importados")} de ${file.name}`);
+        const ult = todos.at(-1);
+        const novos = todos.length - antes;
+        toast(`${file.name}: ${novos ? plural(novos, "concurso novo", "concursos novos") : "nenhum concurso novo"} · tabela até o concurso ${P.fmtInt(ult.n)} (${ult.data})`);
+        status(`Planilha carregada: ${plural(lidos.length, "concurso lido", "concursos lidos")}, ${plural(novos, "novo", "novos")}. Tabela até o concurso ${P.fmtInt(ult.n)} de ${ult.data}.`);
     });
     const exportar = () => {
         if (!todos.length) return toast("Ainda não há resultados.");
@@ -244,9 +248,9 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
     const anos = () => [...new Set(todos.map((c) => c.ano))];
     const periodo = () => {
         if (S.res.modo === "ultimos") return Number(S.res.ultimos) > 0 ? todos.slice(-Number(S.res.ultimos)) : todos;
-        const lista = anos();
-        const de = Number(S.res.de) || lista[0], ate = Number(S.res.ate) || lista.at(-1);
-        return todos.filter((c) => c.ano >= Math.min(de, ate) && c.ano <= Math.max(de, ate));
+        // "Calcular a partir de <ano>": do 1º concurso desse ano até o último concurso da tabela.
+        const de = Number(S.res.de) || todos[0]?.ano || 0;
+        return todos.filter((c) => c.ano >= de);
     };
 
     // Φ(z) pela aproximação de Abramowitz-Stegun da função erro (7.1.26).
@@ -412,29 +416,23 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         const acoes = `
             <div class="res-acoes">
                 <button type="button" class="btn" data-acao="atualizar" ${baixando ? "disabled" : ""} title="Buscar os concursos novos no site da CAIXA">⟳ Atualizar (CAIXA)</button>
-                <button type="button" class="btn avancado" data-acao="importar" title="Importar a planilha “Download de resultados” da CAIXA (.xlsx) ou um arquivo CSV">📂 Importar planilha</button>
+                <button type="button" class="btn" data-acao="importar" title="Carregar a planilha “Download de resultados” baixada do site da CAIXA (.xlsx) ou um CSV">📂 Carregar planilha da CAIXA</button>
                 <button type="button" class="btn avancado" data-acao="exportar" title="Baixar todos os resultados em CSV (Excel)">💾 Baixar CSV</button>
             </div>`;
         const prog = `<p class="res-prog" id="res-prog">${baixando ? "Buscando resultados na CAIXA…" : ""}</p>`;
         // De onde vêm as planilhas: página do jogo no site da CAIXA → "Download de resultados".
+        // De onde vem a planilha: página do jogo no site da CAIXA → "Download de resultados" → 📂 Carregar planilha.
         const fonte = `
-            <details class="res-como"${todos.length ? "" : " open"}>
-                <summary>📥 De onde vêm os resultados e como atualizar</summary>
-                <ol>
-                    <li><strong>Automático:</strong> ao abrir esta aba, o SSena busca os concursos novos na CAIXA (ou toque em <strong>⟳ Atualizar (CAIXA)</strong>).</li>
-                    ${H.pagina ? `<li><strong>Pela planilha:</strong> abra a página da ${escapeHtml(JOGO.title)} no site da CAIXA —
-                        <a href="${H.pagina}" target="_blank" rel="noopener">${H.pagina}</a> —, toque em <strong>“Download de resultados”</strong>,
-                        salve a planilha (.xlsx) e abra-a aqui em <strong>📂 Importar planilha</strong>.</li>` : `<li><strong>Por arquivo:</strong> importe um CSV com uma linha por concurso (concurso; data; dezenas) em <strong>📂 Importar planilha</strong>.</li>`}
-                    <li>Os concursos ficam guardados neste aparelho; no modo Completo, <strong>💾 Baixar CSV</strong> salva tudo para abrir no Excel.</li>
-                    <li>Fonte: resultados oficiais da CAIXA. O SSena não tem ligação com a CAIXA; confira sempre o resultado oficial.</li>
-                </ol>
-            </details>`;
+            <p class="res-como">${H.pagina
+                ? `📥 Planilha nova: <a href="${H.pagina}" target="_blank" rel="noopener">${H.pagina}</a> → <strong>“Download de resultados”</strong> → <strong>📂 Carregar planilha da CAIXA</strong>.`
+                : `📥 Para completar o histórico, carregue um CSV (concurso; data; dezenas) em <strong>📂 Carregar planilha da CAIXA</strong>.`}
+                Os concursos novos também chegam sozinhos pela internet (⟳ Atualizar). Fonte: resultados oficiais da CAIXA; o SSena não tem ligação com a CAIXA.</p>`;
         if (!todos.length) {
             box.innerHTML = `
                 <div class="res-head"><div><h3>Resultados da ${escapeHtml(JOGO.title)}</h3>
                 <p class="dica">${erroArquivo ? "Não foi possível abrir o arquivo de resultados do app (sem internet?). " : ""}Ainda não há concursos guardados neste aparelho.</p></div>${acoes}</div>${prog}
                 <p>Toque em <strong>⟳ Atualizar (CAIXA)</strong> para baixar os últimos concursos do site da CAIXA, ou em
-                <strong>📂 Importar planilha</strong> para abrir a planilha “Download de resultados” da CAIXA (.xlsx) ou um CSV (uma linha por concurso: concurso; data; dezenas).</p>
+                <strong>📂 Carregar planilha da CAIXA</strong> para abrir a planilha “Download de resultados” da CAIXA (.xlsx) ou um CSV (uma linha por concurso: concurso; data; dezenas).</p>
                 ${fonte}`;
             return;
         }
@@ -455,17 +453,18 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         const ultSet = new Set(ult.dz);
         const pAtraso = (t) => (1 - p) ** t;
 
+        // Um só seletor: "Calcular a partir de" um ano (até o último concurso) ou os últimos N concursos.
+        const valPeriodo = S.res.modo === "ultimos" && Number(S.res.ultimos) > 0 ? `u:${S.res.ultimos}` : `a:${Number(S.res.de) || listaAnos[0]}`;
+        const ultimosN = [10, 25, 50, 100, 200, 500, 1000].filter((q) => q < todos.length);
         const periodoHtml = `
             <div class="res-periodo">
-                <div class="seg" role="group" aria-label="Período">
-                    <button type="button" class="seg-btn${S.res.modo === "ano" ? " on" : ""}" data-modo="ano">Por ano</button>
-                    <button type="button" class="seg-btn${S.res.modo === "ultimos" ? " on" : ""}" data-modo="ultimos">Últimos concursos</button>
-                </div>
-                ${S.res.modo === "ano" ? `
-                <label class="campo">De<select data-campo="de">${opcoes(listaAnos.map((y) => [y, y]), S.res.de || listaAnos[0])}</select></label>
-                <label class="campo">Até<select data-campo="ate">${opcoes(listaAnos.map((y) => [y, y]), S.res.ate || listaAnos.at(-1))}</select></label>` : `
-                <label class="campo">Concursos<select data-campo="ultimos">${opcoes([[10, "Últimos 10"], [25, "Últimos 25"], [50, "Últimos 50"], [100, "Últimos 100"], [200, "Últimos 200"], [500, "Últimos 500"], [1000, "Últimos 1.000"], [0, "Todos"]], S.res.ultimos)}</select></label>`}
-                <p class="res-n"><strong>${plural(st.n, "concurso", "concursos")}</strong>${L.length ? ` · ${L[0].data} a ${L.at(-1).data} · nº ${P.fmtInt(L[0].n)} a ${P.fmtInt(L.at(-1).n)}` : ""}</p>
+                <label class="campo">Calcular a partir de
+                    <select data-campo="periodo">
+                        <optgroup label="Ano (até o último concurso)">${opcoes(listaAnos.map((y) => [`a:${y}`, y]), valPeriodo)}</optgroup>
+                        <optgroup label="Últimos concursos">${opcoes(ultimosN.map((q) => [`u:${q}`, `Últimos ${P.fmtInt(q)}`]), valPeriodo)}</optgroup>
+                    </select>
+                </label>
+                <p class="res-n"><strong>${plural(st.n, "concurso considerado", "concursos considerados")}</strong>${L.length ? ` · ${L[0].data} a ${L.at(-1).data}` : ""}</p>
             </div>`;
 
         box.innerHTML = `
@@ -597,7 +596,13 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
     box.addEventListener("change", (e) => {
         const campo = e.target.dataset.campo;
         if (!campo) return;
-        S.res[campo] = campo === "criterio" ? e.target.value : Number(e.target.value);
+        if (campo === "periodo") {
+            const [tipo, v] = e.target.value.split(":");
+            S.res.modo = tipo === "u" ? "ultimos" : "ano";
+            if (tipo === "u") S.res.ultimos = Number(v); else S.res.de = Number(v);
+            sugCache = null;
+            confHist = null;
+        } else S.res[campo] = campo === "criterio" ? e.target.value : Number(e.target.value);
         mostrar = 30;
         save();
         render();
@@ -605,7 +610,6 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
     box.addEventListener("click", async (e) => {
         const el = e.target.closest("button");
         if (!el) return;
-        if (el.dataset.modo) { S.res.modo = el.dataset.modo; mostrar = 30; save(); render(); return; }
         if (el.dataset.ordem) { S.res.ordem = el.dataset.ordem; save(); render(); return; }
         if (el.dataset.conferir) {
             const c = todos.find((x) => x.n === Number(el.dataset.conferir));
