@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f1117">
+    <meta name="description" content="SSena - gerador de cartões e probabilidades para Mega-Sena, Quina, Dupla-Sena, Lotofácil, Lotomania, Timemania e Dia de Sorte.">
+    <title>SSena</title>
+    <link rel="icon" type="image/svg+xml" href="assets/ssena.svg">
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SSena">
+    <script>
+        // Aplica o tema antes da renderização para evitar "piscar".
+        (function () {
+            var theme = "dark";
+            try {
+                theme = localStorage.getItem("ssena-theme") ||
+                    (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            } catch (e) { /* armazenamento indisponível */ }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <link rel="stylesheet" href="hub/hub.css?v=1.000">
+    <link rel="stylesheet" href="hub/ssena.css?v=1.000">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar" id="sidebar" aria-label="Menu de jogos de loteria">
+            <a class="brand" href="#" data-home>
+                <span class="brand-icon" data-logo></span>
+                <span class="brand-text">S<strong>Sena</strong></span>
+            </a>
+
+            <nav class="game-list home-nav" aria-label="Início">
+                <a class="game-link nav-link" href="#" data-home data-page="home" title="Início">
+                    <span class="game-link-icon" data-icon="home"></span>
+                    <span class="game-link-title">Início</span>
+                </a>
+            </nav>
+
+            <p class="sidebar-label">Jogos</p>
+            <nav class="game-list" id="game-list" aria-label="Jogos de loteria"></nav>
+
+            <p class="sidebar-label">Geral</p>
+            <nav class="game-list" aria-label="Geral">
+                <a class="game-link nav-link" href="#calculadora" data-page="calculadora" title="Calculadora de probabilidades">
+                    <span class="game-link-icon" data-icon="calc"></span>
+                    <span class="game-link-title">Calculadora</span>
+                </a>
+                <a class="game-link nav-link" href="#tutorial" data-page="tutorial" title="Tutorial de Matemática">
+                    <span class="game-link-icon" data-icon="book"></span>
+                    <span class="game-link-title">Tutorial de Matemática</span>
+                </a>
+                <a class="game-link nav-link support-link" href="#apoie" data-page="apoie" title="Nos apoie">
+                    <span class="game-link-icon" data-icon="heart"></span>
+                    <span class="game-link-title">Nos apoie</span>
+                </a>
+                <a class="game-link nav-link" href="#sobre" data-page="sobre" title="Sobre">
+                    <span class="game-link-icon" data-icon="info"></span>
+                    <span class="game-link-title">Sobre</span>
+                </a>
+            </nav>
+
+            <p class="sidebar-label">Outros apps</p>
+            <nav class="game-list" aria-label="Outros apps">
+                <a class="game-link nav-link pcf-link" href="https://antoninocs1.github.io/pcf/" target="_blank" rel="noopener" title="PCF - Planejamento para Controle Pessoal">
+                    <span class="game-link-icon"><img src="assets/logo-pcf.png" alt="" width="22" height="22"></span>
+                    <span class="game-link-title">PCF</span>
+                    <span class="game-link-ext" data-icon="external"></span>
+                </a>
+                <a class="game-link nav-link pcf-link" href="https://antoninocs1.github.io/DinoGames/" target="_blank" rel="noopener" title="DinoGames - coleção de jogos">
+                    <span class="game-link-icon"><img src="assets/dino.svg" alt="" width="22" height="22"></span>
+                    <span class="game-link-title">DinoGames</span>
+                    <span class="game-link-ext" data-icon="external"></span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="social" aria-label="Redes sociais">
+                    <a class="social-link" href="https://github.com/antoninocs1" target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><span data-icon="github"></span></a>
+                    <a class="social-link" href="https://instagram.com/promoverobem" target="_blank" rel="noopener noreferrer" title="Instagram @promoverobem" aria-label="Instagram"><span data-icon="instagram"></span></a>
+                    <a class="social-link" href="https://promoverobem.blogspot.com/" target="_blank" rel="noopener noreferrer" title="Blog" aria-label="Blog"><span data-icon="globe"></span></a>
+                    <a class="social-link" href="mailto:antoninocs@yahoo.com.br" title="E-mail: antoninocs@yahoo.com.br" aria-label="E-mail"><span data-icon="mail"></span></a>
+                </div>
+                <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-label="Recolher menu" title="Recolher menu">
+                    <span aria-hidden="true">«</span>
+                </button>
+            </div>
+            <span class="app-version" id="app-version" title="Versão do SSena"></span>
+        </aside>
+
+        <div class="backdrop" id="backdrop" hidden></div>
+
+        <main class="main">
+            <header class="topbar">
+                <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+                <h1 class="topbar-title" id="topbar-title">Início</h1>
+                <div class="topbar-actions" id="topbar-actions" hidden>
+                    <button class="icon-btn" id="btn-reload" type="button" title="Recarregar o jogo (os dados ficam salvos)" aria-label="Recarregar o jogo">⟳</button>
+                    <button class="icon-btn" id="btn-fullscreen" type="button" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+                    <button class="icon-btn" id="btn-close" type="button" title="Fechar jogo" aria-label="Fechar jogo">✕</button>
+                </div>
+                <span class="topbar-divider" id="topbar-divider" hidden></span>
+                <div class="topbar-tools">
+                    <button class="icon-btn install-btn" id="btn-install" type="button" title="Instalar o SSena como app" aria-label="Instalar app" hidden>
+                        <span data-icon="download"></span><span class="install-label">Instalar</span>
+                    </button>
+                    <button class="icon-btn" id="btn-refresh-cache" type="button" title="Limpar cookies/cache e carregar versão atual" aria-label="Limpar cookies e cache e carregar a versão atual">
+                        <span data-icon="refresh"></span>
+                    </button>
+                    <button class="icon-btn theme-toggle" id="btn-theme" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+                        <span class="theme-icon-sun" data-icon="sun"></span>
+                        <span class="theme-icon-moon" data-icon="moon"></span>
+                    </button>
+                    <button class="icon-btn glow-toggle-button" id="btn-glow" type="button" title="Ativar efeito lanterna" aria-label="Alternar efeito lanterna" aria-pressed="false">
+                        <span data-icon="flashlight"></span>
+                    </button>
+                </div>
+            </header>
+
+            <section class="home page" id="home">
+                <div class="home-hero">
+                    <span class="home-logo" data-logo></span>
+                    <h2>Bem-vindo ao SSena</h2>
+                    <p>Escolha um jogo de loteria no menu ou em um dos cartões abaixo, marque as dezenas e gere os seus cartões.</p>
+                    <p class="ticker" aria-hidden="true"><span id="ticker-text"></span></p>
+                    <a class="home-support" href="#apoie" title="Ir para Nos apoie"><span data-icon="heart"></span> Apoie o SSena</a>
+                </div>
+                <div class="cards" id="cards"></div>
+                <div class="cards cards-extra">
+                    <a class="card" href="#calculadora" style="--accent:#14b8a6">
+                        <span class="card-icon game-icon" data-icon="calc" aria-hidden="true"></span>
+                        <span class="card-title">Calculadora</span>
+                        <span class="card-desc">Probabilidade, fatorial, números binomiais, triângulo de Pascal, PA, PG e jogos repetidos, com passo a passo.</span>
+                        <span class="card-play">Abrir ▶</span>
+                    </a>
+                    <a class="card" href="#tutorial" style="--accent:#8b5cf6">
+                        <span class="card-icon game-icon" data-icon="book" aria-hidden="true"></span>
+                        <span class="card-title">Tutorial de Matemática</span>
+                        <span class="card-desc">Contagem, fatorial, arranjo, combinação, Pascal, probabilidade, hipergeométrica, PA e PG — teoria, fórmulas e onde o SSena usa cada uma.</span>
+                        <span class="card-play">Estudar ▶</span>
+                    </a>
+                </div>
+
+                <div class="home-extras">
+                    <a class="glow-btn pcf-btn" href="https://antoninocs1.github.io/pcf/" target="_blank" rel="noopener">
+                        <img src="assets/logo-pcf.png" alt="" width="40" height="40">
+                        <span class="pcf-btn-text">
+                            <small>Use também</small>
+                            <strong>PCF - Planejamento para Controle Pessoal</strong>
+                            <span>Controle financeiro pessoal e muito mais</span>
+                        </span>
+                        <span class="pcf-btn-go" data-icon="external"></span>
+                    </a>
+                    <a class="glow-btn pcf-btn" href="https://antoninocs1.github.io/DinoGames/" target="_blank" rel="noopener">
+                        <img src="assets/dino.svg" alt="" width="40" height="40">
+                        <span class="pcf-btn-text">
+                            <small>Divirta-se</small>
+                            <strong>DinoGames</strong>
+                            <span>Coleção de jogos clássicos no navegador</span>
+                        </span>
+                        <span class="pcf-btn-go" data-icon="external"></span>
+                    </a>
+
+                    <div class="install-box" id="install-box">
+                        <button type="button" class="glow-btn pwa-install-btn" id="home-install">
+                            <span data-icon="download"></span> Instalar
+                        </button>
+                        <small class="pwa-install-hint">Instale o SSena no celular ou computador e use como um aplicativo.</small>
+                    </div>
+
+                    <p class="visit-counter" id="visit-counter" hidden><span data-icon="eye"></span> <span id="visit-count-label"></span></p>
+                    <p class="disclaimer">O SSena não é ligado à CAIXA. Ele organiza e confere apostas e calcula probabilidades, mas não aumenta a chance de ganhar. Jogue com responsabilidade.</p>
+                </div>
+            </section>
+
+            <section class="page calc" id="page-calculadora" hidden>
+                <div class="page-inner wide">
+                    <span class="badge">Calculadora</span>
+                    <h2>Calculadora da matemática da loteria</h2>
+                    <p class="lead">Faça as contas que o SSena usa: probabilidade, fatorial, números binomiais, triângulo de Pascal, progressões e jogos repetidos. Cada resultado mostra o passo a passo. A teoria completa está no <a href="#tutorial">Tutorial de Matemática</a>.</p>
+
+                    <nav class="calc-nav" aria-label="Ferramentas da calculadora">
+                        <a href="#calculadora" data-ir="calc-prob">Probabilidade</a><a href="#calculadora" data-ir="calc-fat">Fatorial</a><a href="#calculadora" data-ir="calc-bin">Binomial e arranjo</a>
+                        <a href="#calculadora" data-ir="calc-pascal">Pascal</a><a href="#calculadora" data-ir="calc-pa">PA</a><a href="#calculadora" data-ir="calc-pg">PG</a><a href="#calculadora" data-ir="calc-rep">Repetições</a>
+                    </nav>
+
+                    <section class="calc-box" id="calc-prob">
+                        <h3>1. Probabilidade de acertar (distribuição hipergeométrica)</h3>
+                        <div class="formula" aria-label="p(A) = C(a−k, b−i) × C(k, i) ÷ C(a, b)">
+                            <span class="f-p">p(A) =</span>
+                            <span class="f-frac">
+                                <span class="f-num"><span class="f-bin"><span>a − k</span><span>b − i</span></span> × <span class="f-bin"><span>k</span><span>i</span></span></span>
+                                <span class="f-den"><span class="f-bin"><span>a</span><span>b</span></span></span>
+                            </span>
+                        </div>
+                        <ul class="f-legend">
+                            <li><strong>a</strong> = total de números disponíveis para apostar (ex.: Quina a = 80)</li>
+                            <li><strong>b</strong> = total de números sorteados (ex.: Quina b = 5)</li>
+                            <li><strong>k</strong> = total de números apostados (ex.: Quina k = 5 a 15, conforme a escolha)</li>
+                            <li><strong>i</strong> = total de números com que se ganha (ex.: Quina i = 5 → quina, 4 → quadra, 3 → terno)</li>
+                        </ul>
+                        <div class="calc-grid">
+                            <label>Jogo <select id="calc-jogo"></select></label>
+                            <label>a (total) <input type="number" id="calc-a" min="1" max="500" value="60"></label>
+                            <label>b (sorteadas) <input type="number" id="calc-b" min="1" max="500" value="6"></label>
+                            <label>k (apostadas) <input type="number" id="calc-k" min="1" max="500" value="6"></label>
+                        </div>
+                        <div class="calc-out" id="calc-out"></div>
+                    </section>
+
+                    <section class="calc-box" id="calc-fat">
+                        <h3>2. Fatorial n!</h3>
+                        <div class="calc-grid"><label>n <input type="number" id="fat-n" min="0" max="1000" value="6"></label></div>
+                        <div class="calc-out" id="fat-out"></div>
+                    </section>
+
+                    <section class="calc-box" id="calc-bin">
+                        <h3>3. Número binomial C(n, p) e arranjo A(n, p)</h3>
+                        <div class="calc-grid">
+                            <label>n <input type="number" id="bin-n" min="0" max="1000" value="60"></label>
+                            <label>p <input type="number" id="bin-p" min="0" max="1000" value="6"></label>
+                        </div>
+                        <div class="calc-out" id="bin-out"></div>
+                    </section>
+
+                    <section class="calc-box" id="calc-pascal">
+                        <h3>4. Triângulo de Pascal</h3>
+                        <div class="calc-grid">
+                            <label>Linhas (até 20) <input type="number" id="pas-n" min="1" max="20" value="8"></label>
+                            <label>Destacar C(n, p): n <input type="number" id="pas-hn" min="0" max="20" value="6"></label>
+                            <label>p <input type="number" id="pas-hp" min="0" max="20" value="2"></label>
+                        </div>
+                        <div class="calc-out" id="pas-out"></div>
+                    </section>
+
+                    <section class="calc-box" id="calc-pa">
+                        <h3>5. Progressão aritmética (PA)</h3>
+                        <div class="calc-grid">
+                            <label>a₁ (1º termo) <input type="number" id="pa-a1" value="1"></label>
+                            <label>r (razão) <input type="number" id="pa-r" value="1" step="any"></label>
+                            <label>n (termos) <input type="number" id="pa-n" min="1" max="10000" value="6"></label>
+                        </div>
+                        <div class="calc-out" id="pa-out"></div>
+                    </section>
+
+                    <section class="calc-box" id="calc-pg">
+                        <h3>6. Progressão geométrica (PG)</h3>
+                        <div class="calc-grid">
+                            <label>a₁ (1º termo) <input type="number" id="pg-a1" value="1" step="any"></label>
+                            <label>q (razão) <input type="number" id="pg-q" value="2" step="any"></label>
+                            <label>n (termos) <input type="number" id="pg-n" min="1" max="1000" value="7"></label>
+                        </div>
+                        <div class="calc-out" id="pg-out"></div>
+                    </section>
+
+                    <section class="calc-box" id="calc-rep">
+                        <h3>7. Jogando várias vezes (PG da chance de não ganhar)</h3>
+                        <div class="calc-grid">
+                            <label>Jogo <select id="rep-jogo"></select></label>
+                            <label>Dezenas apostadas (k) <input type="number" id="rep-k" min="1" max="100" value="6"></label>
+                            <label>Concursos jogados (n) <input type="number" id="rep-n" min="1" max="100000000" value="1040"></label>
+                            <label>Concursos por semana <input type="number" id="rep-sem" min="1" max="14" value="3"></label>
+                        </div>
+                        <div class="calc-out" id="rep-out"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page tutorial" id="page-tutorial" hidden>
+                <div class="page-inner wide">
+                    <span class="badge">Tutorial</span>
+                    <h2>Tutorial de Matemática do SSena</h2>
+                    <p class="lead">A loteria é uma aplicação prática de Análise Combinatória, Probabilidade e Progressões. Cada capítulo traz o <strong>conceito</strong>, o <strong>desenvolvimento teórico</strong>, as <strong>fórmulas</strong>, um <strong>exemplo</strong> e <strong>o que foi aplicado no SSena</strong>. Faça as contas na <a href="#calculadora">Calculadora</a>.</p>
+
+                    <nav class="tut-toc" aria-label="Capítulos">
+                        <a href="#tutorial" data-ir="tut-contagem">1. Princípio fundamental da contagem</a>
+                        <a href="#tutorial" data-ir="tut-fatorial">2. Fatorial</a>
+                        <a href="#tutorial" data-ir="tut-arranjo">3. Arranjo simples</a>
+                        <a href="#tutorial" data-ir="tut-combinacao">4. Combinação e números binomiais</a>
+                        <a href="#tutorial" data-ir="tut-pascal">5. Triângulo de Pascal e binômio de Newton</a>
+                        <a href="#tutorial" data-ir="tut-probabilidade">6. Probabilidade clássica</a>
+                        <a href="#tutorial" data-ir="tut-hiper">7. Distribuição hipergeométrica (a fórmula do SSena)</a>
+                        <a href="#tutorial" data-ir="tut-multipla">8. Apostas múltiplas e desdobramento</a>
+                        <a href="#tutorial" data-ir="tut-pa">9. Progressão aritmética (PA)</a>
+                        <a href="#tutorial" data-ir="tut-pg">10. Progressão geométrica (PG) e jogos repetidos</a>
+                        <a href="#tutorial" data-ir="tut-esperanca">11. Valor esperado, pares e soma</a>
+                        <a href="#tutorial" data-ir="tut-algoritmos">12. Algoritmos usados no aplicativo</a>
+                        <a href="#tutorial" data-ir="tut-exercicios">Exercícios resolvidos</a>
+                    </nav>
+
+                    <!-- 1 -->
+                    <article class="tut" id="tut-contagem">
+                        <h3>1. Princípio fundamental da contagem</h3>
+                        <h4>Conceito</h4>
+                        <p>Se uma decisão é feita em etapas independentes, com <em>m₁</em> opções na 1ª etapa, <em>m₂</em> na 2ª, …, <em>mₖ</em> na última, o total de maneiras de tomar a decisão completa é o <strong>produto</strong> das opções.</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Para cada escolha da 1ª etapa existem <em>m₂</em> continuações; logo há <em>m₁·m₂</em> pares. Repetindo o raciocínio (indução sobre o número de etapas) chega-se ao produto de todas as etapas. É a base de todo o restante: fatorial, arranjo e combinação são casos particulares.</p>
+                        <div class="tut-formula">N = m₁ × m₂ × … × mₖ</div>
+                        <h4>Exemplo</h4>
+                        <p>Escolher a 1ª dezena da Mega-Sena (60 opções), depois a 2ª entre as que sobraram (59), …, até a 6ª (55): 60 × 59 × 58 × 57 × 56 × 55 = 36.045.979.200 sequências <em>ordenadas</em>.</p>
+                        <h4>No SSena</h4>
+                        <p>É o ponto de partida dos cálculos de “Nº de combinações possíveis” e explica por que o número de cartões cresce tão rápido quando você marca mais dezenas.</p>
+                    </article>
+
+                    <!-- 2 -->
+                    <article class="tut" id="tut-fatorial">
+                        <h3>2. Fatorial</h3>
+                        <h4>Conceito</h4>
+                        <p>O fatorial de um número natural <em>n</em> é o produto de todos os naturais de 1 até <em>n</em>. Conta de quantas maneiras se pode <strong>ordenar</strong> <em>n</em> objetos distintos (permutação).</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Pelo princípio da contagem, para enfileirar <em>n</em> objetos há <em>n</em> opções para o 1º lugar, <em>n − 1</em> para o 2º, …, 1 para o último. Define-se <strong>0! = 1</strong> para que a recorrência <em>n! = n·(n − 1)!</em> valha também para <em>n = 1</em> e as fórmulas de combinação funcionem com <em>p = 0</em> ou <em>p = n</em>. O fatorial cresce mais rápido que qualquer exponencial; a <strong>fórmula de Stirling</strong> o aproxima.</p>
+                        <div class="tut-formula">n! = n × (n − 1) × (n − 2) × … × 3 × 2 × 1 &nbsp;&nbsp;|&nbsp;&nbsp; 0! = 1 &nbsp;&nbsp;|&nbsp;&nbsp; n! = n·(n − 1)! &nbsp;&nbsp;|&nbsp;&nbsp; n! ≈ √(2πn)·(n/e)ⁿ</div>
+                        <h4>Exemplo</h4>
+                        <p>6! = 6 × 5 × 4 × 3 × 2 × 1 = 720: as 6 dezenas sorteadas da Mega-Sena podem sair em 720 ordens diferentes. Já 60! tem 82 algarismos.</p>
+                        <h4>No SSena</h4>
+                        <p>O programa em Delphi calculava <code>Fatorial(n)</code> em ponto flutuante (<code>Extended</code>). Na versão web o fatorial é feito com <strong>BigInt</strong> (inteiros de tamanho ilimitado), por isso 60! ou 100! saem exatos. Ele aparece na aba <em>Probabilidades</em> e na Calculadora (ferramenta 2).</p>
+                    </article>
+
+                    <!-- 3 -->
+                    <article class="tut" id="tut-arranjo">
+                        <h3>3. Arranjo simples</h3>
+                        <h4>Conceito</h4>
+                        <p>Arranjo é a quantidade de maneiras de escolher <em>p</em> elementos de um conjunto de <em>n</em>, <strong>quando a ordem importa</strong> (como num pódio: 1º, 2º e 3º lugares).</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Há <em>n</em> opções para a 1ª posição, <em>n − 1</em> para a 2ª, …, <em>n − p + 1</em> para a última: <em>n·(n − 1)·…·(n − p + 1)</em>. Multiplicando e dividindo por <em>(n − p)!</em> obtém-se a forma com fatoriais.</p>
+                        <div class="tut-formula">A(n, p) = n! / (n − p)! = n·(n − 1)·…·(n − p + 1)</div>
+                        <h4>Exemplo</h4>
+                        <p>A(60, 6) = 60!/54! = 36.045.979.200 — o mesmo número do capítulo 1: é a quantidade de sequências <em>ordenadas</em> de 6 dezenas.</p>
+                        <h4>No SSena</h4>
+                        <p>Na loteria a ordem do sorteio <strong>não</strong> importa, então o arranjo conta cada aposta várias vezes. A aba <em>Probabilidades</em> mostra essa comparação: A(a, b) dividido por b! dá C(a, b).</p>
+                    </article>
+
+                    <!-- 4 -->
+                    <article class="tut" id="tut-combinacao">
+                        <h3>4. Combinação simples e números binomiais</h3>
+                        <h4>Conceito</h4>
+                        <p>Combinação é a quantidade de <strong>subconjuntos</strong> de <em>p</em> elementos escolhidos entre <em>n</em>, sem importar a ordem. O resultado é o <strong>número binomial</strong> “n sobre p”, escrito C(n, p) ou <span class="f-bin small"><span>n</span><span>p</span></span>.</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Cada subconjunto de <em>p</em> elementos aparece em <em>p!</em> ordens diferentes entre os arranjos. Logo, número de arranjos = número de combinações × <em>p!</em>, e daí C(n, p) = A(n, p)/p!. Propriedades importantes:</p>
+                        <ul>
+                            <li><strong>Simetria:</strong> C(n, p) = C(n, n − p) — escolher quem entra é o mesmo que escolher quem fica de fora.</li>
+                            <li><strong>Bordas:</strong> C(n, 0) = C(n, n) = 1.</li>
+                            <li><strong>Relação de Stifel:</strong> C(n, p) = C(n − 1, p − 1) + C(n − 1, p) — separando os subconjuntos que contêm ou não um elemento fixo.</li>
+                            <li><strong>Soma de uma linha:</strong> C(n, 0) + C(n, 1) + … + C(n, n) = 2ⁿ (todos os subconjuntos).</li>
+                            <li><strong>Vandermonde:</strong> Σᵢ C(m, i)·C(r, p − i) = C(m + r, p).</li>
+                        </ul>
+                        <div class="tut-formula">C(n, p) = n! / (p! · (n − p)!) = [n·(n − 1)·…·(n − p + 1)] / p!</div>
+                        <h4>Exemplo</h4>
+                        <p>C(60, 6) = (60·59·58·57·56·55)/720 = <strong>50.063.860</strong> resultados possíveis na Mega-Sena. Outros: Quina C(80, 5) = 24.040.016; Lotofácil C(25, 15) = 3.268.760; Dupla-Sena C(50, 6) = 15.890.700; Dia de Sorte C(31, 7) = 2.629.575; Timemania C(80, 7) = 3.176.716.400; Lotomania C(100, 20) ≈ 5,36 × 10²⁰.</p>
+                        <h4>No SSena</h4>
+                        <ul>
+                            <li><em>Nº de combinações possíveis</em> C(a, k) e <em>Nº máximo de cartões</em> C(dezenas marcadas, k), os rótulos do programa original.</li>
+                            <li>A geração <strong>sem repetir cartões</strong> e o modo <em>Todas as combinações (desdobramento)</em> listam exatamente C(n, k) cartões.</li>
+                            <li>Com <strong>dezenas fixas</strong> (f fixas), o máximo de cartões passa a ser C(n, k − f).</li>
+                            <li>O cálculo usa a forma multiplicativa com BigInt, que evita os fatoriais gigantes e dá o valor exato (a versão Delphi abreviava como “50,06 Milhões”, o que o SSena web também mostra).</li>
+                        </ul>
+                    </article>
+
+                    <!-- 5 -->
+                    <article class="tut" id="tut-pascal">
+                        <h3>5. Triângulo de Pascal e binômio de Newton</h3>
+                        <h4>Conceito</h4>
+                        <p>O triângulo de Pascal organiza os números binomiais: a linha <em>n</em> contém C(n, 0), C(n, 1), …, C(n, n). Cada número é a soma dos dois que estão acima dele.</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>A regra de construção é a relação de Stifel. As bordas valem 1, as linhas são simétricas e somam 2ⁿ. Os números da linha <em>n</em> são os coeficientes do desenvolvimento do <strong>binômio de Newton</strong>.</p>
+                        <div class="tut-formula">(x + y)ⁿ = Σₚ₌₀ⁿ C(n, p) · xⁿ⁻ᵖ · yᵖ</div>
+                        <h4>Exemplo</h4>
+                        <p>Linha 4: 1 4 6 4 1 → (x + y)⁴ = x⁴ + 4x³y + 6x²y² + 4xy³ + y⁴. Fazendo x = y = 1: 1 + 4 + 6 + 4 + 1 = 2⁴ = 16.</p>
+                        <h4>No SSena</h4>
+                        <p>A Calculadora (ferramenta 4) desenha o triângulo e destaca C(n, p) com as duas parcelas de Stifel. Ele ajuda a visualizar por que C(k, b) — as apostas simples dentro de um cartão — cresce tão depressa.</p>
+                    </article>
+
+                    <!-- 6 -->
+                    <article class="tut" id="tut-probabilidade">
+                        <h3>6. Probabilidade clássica</h3>
+                        <h4>Conceito</h4>
+                        <p>Quando todos os resultados de um experimento são <strong>igualmente prováveis</strong>, a probabilidade de um evento A é a razão entre os casos favoráveis e os casos possíveis (definição de Laplace).</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>O espaço amostral Ω reúne todos os resultados; um evento é um subconjunto de Ω. Valem 0 ≤ P(A) ≤ 1, P(Ω) = 1 e, para eventos que não podem ocorrer juntos, P(A ∪ B) = P(A) + P(B). O <strong>complementar</strong> “não A” tem P(Ā) = 1 − P(A). Eventos <strong>independentes</strong> (concursos diferentes) multiplicam: P(A e B) = P(A)·P(B). A chance costuma ser escrita como “1 em x”, em que x = 1/P(A).</p>
+                        <div class="tut-formula">P(A) = nº de casos favoráveis / nº de casos possíveis &nbsp;&nbsp;|&nbsp;&nbsp; P(Ā) = 1 − P(A) &nbsp;&nbsp;|&nbsp;&nbsp; P(A ∩ B) = P(A)·P(B) (independentes)</div>
+                        <h4>Exemplo</h4>
+                        <p>Uma aposta simples na Mega-Sena tem 1 caso favorável entre 50.063.860: P = 1/50.063.860 ≈ 0,000002%.</p>
+                        <h4>No SSena</h4>
+                        <p>Todo sorteio tem as combinações igualmente prováveis — por isso <strong>nenhum programa aumenta a chance de uma aposta</strong>. O SSena calcula a probabilidade (x) e o inverso (1/x) exatamente como os rótulos “Probabilidade(x)” e “(1/x)” do programa em Delphi.</p>
+                    </article>
+
+                    <!-- 7 -->
+                    <article class="tut" id="tut-hiper">
+                        <h3>7. Distribuição hipergeométrica — a fórmula do SSena</h3>
+                        <h4>Conceito</h4>
+                        <p>Descreve sorteios <strong>sem reposição</strong>: de uma urna com <em>a</em> bolas, das quais <em>k</em> são “suas” (as dezenas apostadas), tiram-se <em>b</em> bolas. Qual a chance de exatamente <em>i</em> serem suas?</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Casos possíveis: C(a, b) maneiras de sortear <em>b</em> dezenas. Casos favoráveis: escolher quais <em>i</em> das suas <em>k</em> dezenas saem — C(k, i) — <strong>e</strong> quais <em>b − i</em> das <em>a − k</em> dezenas que você não marcou completam o sorteio — C(a − k, b − i). Pelo princípio da contagem os dois se multiplicam. Somando para todos os <em>i</em>, a identidade de Vandermonde garante que o total é 1.</p>
+                        <div class="formula" aria-label="p(A) = C(a−k, b−i) × C(k, i) ÷ C(a, b)">
+                            <span class="f-p">p(A) =</span>
+                            <span class="f-frac">
+                                <span class="f-num"><span class="f-bin"><span>a − k</span><span>b − i</span></span> × <span class="f-bin"><span>k</span><span>i</span></span></span>
+                                <span class="f-den"><span class="f-bin"><span>a</span><span>b</span></span></span>
+                            </span>
+                        </div>
+                        <p class="tut-legend">a = dezenas disponíveis · b = sorteadas · k = apostadas · i = acertos</p>
+                        <h4>Exemplo (Mega-Sena, aposta de 6 dezenas)</h4>
+                        <table class="prob-table">
+                            <thead><tr><th>Faixa</th><th>Cálculo</th><th>Chance</th></tr></thead>
+                            <tbody>
+                                <tr><td>Sena (i = 6)</td><td>C(54, 0)·C(6, 6)/C(60, 6) = 1/50.063.860</td><td>1 em 50.063.860</td></tr>
+                                <tr><td>Quina (i = 5)</td><td>C(54, 1)·C(6, 5)/C(60, 6) = 324/50.063.860</td><td>1 em 154.518</td></tr>
+                                <tr><td>Quadra (i = 4)</td><td>C(54, 2)·C(6, 4)/C(60, 6) = 21.465/50.063.860</td><td>1 em 2.332</td></tr>
+                            </tbody>
+                        </table>
+                        <p>Na Lotofácil (a = 25, b = 15, k = 15): 15 pontos 1 em 3.268.760; 14 pontos 1 em 21.792; 13 pontos 1 em 692; 12 pontos 1 em 59,9; 11 pontos 1 em 11,4.</p>
+                        <h4>No SSena</h4>
+                        <p>É a função <code>WinProbability(a, b, k, i)</code> do programa em Delphi, mantida na versão web (<code>SSENA_PROB.prob</code>). Ela alimenta o resumo da Configuração, a aba <em>Probabilidades</em> de cada jogo (com o cálculo de cada faixa) e a Calculadora (ferramenta 1).</p>
+                    </article>
+
+                    <!-- 8 -->
+                    <article class="tut" id="tut-multipla">
+                        <h3>8. Apostas múltiplas e desdobramento</h3>
+                        <h4>Conceito</h4>
+                        <p>Marcar <em>k</em> dezenas (mais que as <em>b</em> sorteadas) equivale a fazer todas as apostas simples de <em>b</em> dezenas contidas nelas. <strong>Desdobrar</strong> é escrever essas apostas uma a uma.</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Um cartão de <em>k</em> dezenas contém C(k, b) apostas simples; por isso a probabilidade da faixa máxima fica C(k, b) vezes maior — e o preço também é C(k, b) vezes o da aposta simples. Com <em>n</em> dezenas marcadas no volante e cartões de <em>k</em>, o desdobramento completo tem C(n, k) cartões; com <em>f</em> dezenas fixas, C(n − f, k − f).</p>
+                        <div class="tut-formula">apostas simples em um cartão = C(k, b) &nbsp;&nbsp;|&nbsp;&nbsp; P(faixa máxima) = C(k, b)/C(a, b) &nbsp;&nbsp;|&nbsp;&nbsp; desdobramento = C(n − f, k − f)</div>
+                        <h4>Exemplo</h4>
+                        <p>Mega-Sena com 7 dezenas: C(7, 6) = 7 apostas → 1 em 7.151.980. Com 15 dezenas: C(15, 6) = 5.005 apostas → 1 em 10.003. Com 20 dezenas: C(20, 6) = 38.760 apostas → 1 em 1.292.</p>
+                        <h4>No SSena</h4>
+                        <p>O campo <em>Dezenas por cartão (k)</em>, o modo <em>Todas as combinações (desdobramento)</em>, o botão <em>📌 Fixar</em> e o aviso “só existem X cartões diferentes” usam exatamente essas contas.</p>
+                    </article>
+
+                    <!-- 9 -->
+                    <article class="tut" id="tut-pa">
+                        <h3>9. Progressão aritmética (PA)</h3>
+                        <h4>Conceito</h4>
+                        <p>Sequência em que cada termo é o anterior <strong>somado</strong> a uma constante <em>r</em>, a razão. Ex.: 3, 10, 17, 24 (r = 7).</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Aplicando a razão <em>n − 1</em> vezes a partir de a₁ chega-se ao termo geral. Para a soma, escreve-se Sₙ na ordem normal e na ordem inversa e somam-se as duas: cada par (a₁ + aₙ), (a₂ + aₙ₋₁), … tem o mesmo valor, e há <em>n</em> pares, logo 2Sₙ = n(a₁ + aₙ). É o raciocínio atribuído a Gauss menino para somar 1 + 2 + … + 100 = 5.050.</p>
+                        <div class="tut-formula">aₙ = a₁ + (n − 1)·r &nbsp;&nbsp;|&nbsp;&nbsp; Sₙ = n·(a₁ + aₙ)/2 &nbsp;&nbsp;|&nbsp;&nbsp; 1 + 2 + … + n = n(n + 1)/2</div>
+                        <h4>Exemplo</h4>
+                        <p>Na Mega-Sena, a menor soma possível de um cartão é 1 + 2 + … + 6 = 6·7/2 = 21; a maior é 55 + … + 60 = 6·(55 + 60)/2 = 345; a soma média é 6·(1 + 60)/2 = 183.</p>
+                        <h4>No SSena</h4>
+                        <ul>
+                            <li><strong>📐 PA/PG</strong> no volante marca as dezenas de uma PA (ex.: <code>PA 3 7</code> → 03, 10, 17, 24, …) e mostra a soma Sₙ.</li>
+                            <li>O filtro <strong>Soma mín./máx.</strong> usa os limites calculados por PA, mostrados na aba <em>Probabilidades</em>.</li>
+                            <li>O filtro <strong>Máx. de dezenas seguidas</strong> limita a maior PA de razão 1 dentro do cartão (ex.: 07-08-09).</li>
+                        </ul>
+                    </article>
+
+                    <!-- 10 -->
+                    <article class="tut" id="tut-pg">
+                        <h3>10. Progressão geométrica (PG) e jogos repetidos</h3>
+                        <h4>Conceito</h4>
+                        <p>Sequência em que cada termo é o anterior <strong>multiplicado</strong> por uma constante <em>q</em>, a razão. Ex.: 1, 2, 4, 8, 16 (q = 2).</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>O termo geral vem de aplicar a razão <em>n − 1</em> vezes. Para a soma, calcula-se q·Sₙ − Sₙ: quase todos os termos se cancelam e sobra a₁qⁿ − a₁. Se |q| &lt; 1, qⁿ → 0 e a soma infinita converge.</p>
+                        <p>Aplicação em probabilidade: se a chance de ganhar num concurso é <em>p</em>, a de não ganhar é 1 − p. Concursos são independentes, então não ganhar em <em>n</em> seguidos é (1 − p)ⁿ — termos de uma PG de razão q = 1 − p. A chance de o 1º prêmio vir exatamente no concurso <em>j</em> é p(1 − p)ʲ⁻¹ (<strong>distribuição geométrica</strong>), cuja média é 1/p.</p>
+                        <div class="tut-formula">aₙ = a₁·qⁿ⁻¹ &nbsp;&nbsp;|&nbsp;&nbsp; Sₙ = a₁·(qⁿ − 1)/(q − 1) &nbsp;&nbsp;|&nbsp;&nbsp; S∞ = a₁/(1 − q), |q| &lt; 1 &nbsp;&nbsp;|&nbsp;&nbsp; P(ganhar ao menos 1 vez em n) = 1 − (1 − p)ⁿ</div>
+                        <h4>Exemplo</h4>
+                        <p>Mega-Sena simples, p = 1/50.063.860. Jogando 1.040 concursos (10 anos, 2 por semana): 1 − (1 − p)¹⁰⁴⁰ ≈ 0,0021%. Em média seriam precisos 50.063.860 concursos — centenas de milhares de anos.</p>
+                        <h4>No SSena</h4>
+                        <p>A aba <em>Probabilidades</em> mostra a chance acumulada para 1, 52, 520 e 5.200 concursos; a Calculadora tem PG (ferramenta 6) e jogos repetidos (ferramenta 7). O botão 📐 PA/PG também marca dezenas em PG (ex.: <code>PG 1 2</code> → 01, 02, 04, 08, 16, 32).</p>
+                    </article>
+
+                    <!-- 11 -->
+                    <article class="tut" id="tut-esperanca">
+                        <h3>11. Valor esperado, pares e soma</h3>
+                        <h4>Conceito</h4>
+                        <p>O <strong>valor esperado</strong> (média teórica) de uma quantidade aleatória é a soma de cada valor possível vezes a sua probabilidade.</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Pela <strong>linearidade da esperança</strong>, a média de uma soma é a soma das médias, mesmo sem independência. Cada uma das <em>k</em> dezenas de um cartão aleatório tem média (de + até)/2; logo a soma média é k·(de + até)/2. Do mesmo modo, a quantidade média de dezenas pares é k × (pares do volante)/a, e o número médio de acertos é k·b/a.</p>
+                        <div class="tut-formula">E[X] = Σ x·P(X = x) &nbsp;&nbsp;|&nbsp;&nbsp; E[soma] = k·(de + até)/2 &nbsp;&nbsp;|&nbsp;&nbsp; E[pares] = k·(nº de pares)/a &nbsp;&nbsp;|&nbsp;&nbsp; E[acertos] = k·b/a</div>
+                        <h4>Exemplo</h4>
+                        <p>Mega-Sena: soma média 6·61/2 = 183; pares em média 6·30/60 = 3; acertos em média 6·6/60 = 0,6 por aposta.</p>
+                        <h4>No SSena</h4>
+                        <p>Os filtros <strong>Pares</strong> e <strong>Soma</strong> e a aba <em>Frequência</em> (soma média e pares por cartão dos cartões gerados) permitem comparar seus cartões com esses valores teóricos. Lembre: filtros mudam <em>quais</em> cartões você joga, não a chance de cada um.</p>
+                    </article>
+
+                    <!-- 12 -->
+                    <article class="tut" id="tut-algoritmos">
+                        <h3>12. Algoritmos usados no aplicativo</h3>
+                        <ul>
+                            <li><strong>Enumeração lexicográfica de combinações:</strong> os índices (i₁ &lt; i₂ &lt; … &lt; iₚ) avançam como um hodômetro — aumenta-se o último índice que ainda pode crescer e reinicia-se os seguintes. Gera as C(n, p) combinações em ordem, sem repetição (modo desdobramento).</li>
+                            <li><strong>Embaralhamento de Fisher–Yates:</strong> sorteia <em>p</em> elementos distintos trocando cada posição com uma posição aleatória à frente; todas as escolhas são igualmente prováveis (dezenas aleatórias e cartões aleatórios).</li>
+                            <li><strong>Amostragem com rejeição:</strong> quando C(n, k) é enorme, sorteiam-se cartões e descartam-se os repetidos (o contador “Rpt” do programa em Delphi). Pelo <em>paradoxo do aniversário</em>, repetições começam a aparecer quando o número de cartões se aproxima de √C(n, k).</li>
+                            <li><strong>Enumerar e sortear:</strong> quando C(n, k) ≤ 200.000, todas as combinações são listadas e o SSena sorteia entre elas — assim nunca falta cartão nem há repetição.</li>
+                            <li><strong>Aritmética exata com BigInt:</strong> C(n, p) é calculado pela forma multiplicativa r = r·(n − p + i)/i, sempre inteira a cada passo, sem perder precisão.</li>
+                            <li><strong>Conferência:</strong> para cada cartão conta-se a interseção com as dezenas sorteadas (|cartão ∩ sorteio|) e monta-se o histograma de acertos — o mesmo relatório “Encontrado N cartões com X dezena(s)” do Delphi.</li>
+                        </ul>
+                    </article>
+
+                    <!-- Exercícios -->
+                    <article class="tut" id="tut-exercicios">
+                        <h3>Exercícios resolvidos</h3>
+                        <details><summary>1. Quantos cartões diferentes de 6 dezenas cabem em 10 dezenas marcadas?</summary><p>C(10, 6) = 10!/(6!·4!) = (10·9·8·7)/(4·3·2·1) = 210 cartões.</p></details>
+                        <details><summary>2. Com 2 dezenas fixas e 10 marcadas (além das fixas), quantos cartões de 6 dezenas existem?</summary><p>Faltam 6 − 2 = 4 dezenas, escolhidas entre 10: C(10, 4) = 210 cartões.</p></details>
+                        <details><summary>3. Qual a chance de acertar a quina na Quina apostando 7 dezenas?</summary><p>p = C(73, 0)·C(7, 5)/C(80, 5) = 21/24.040.016 → 1 em 1.144.763.</p></details>
+                        <details><summary>4. Qual a menor soma possível de um cartão da Lotofácil?</summary><p>As 15 menores dezenas formam a PA 1, 2, …, 15: S = 15·(1 + 15)/2 = 120. A maior é 11 + … + 25 = 15·(11 + 25)/2 = 270.</p></details>
+                        <details><summary>5. Por que a Lotomania premia quem acerta 0 dezenas?</summary><p>Apostando 50 de 100 dezenas, errar todas as 20 sorteadas tem a mesma chance de acertar todas: C(50, 0)·C(50, 20)/C(100, 20) = C(50, 20)·C(50, 0)/C(100, 20) — pela simetria, 1 em 11.372.636 nos dois casos.</p></details>
+                        <details><summary>6. Uma pessoa joga a Lotofácil 3 vezes por semana durante 1 ano. Qual a chance de fazer 15 pontos ao menos uma vez?</summary><p>p = 1/3.268.760, n = 156: 1 − (1 − p)¹⁵⁶ ≈ 156·p ≈ 0,0048% (para p pequeno, 1 − (1 − p)ⁿ ≈ n·p).</p></details>
+                    </article>
+                </div>
+            </section>
+
+            <section class="page about" id="page-sobre" hidden>
+                <div class="page-inner">
+                    <span class="about-logo" data-logo></span>
+                    <span class="badge">Sobre</span>
+                    <h2>Sobre o SSena</h2>
+                    <p class="lead">Gerador de cartões e calculadora de probabilidades para as loterias, agora em JavaScript, HTML e CSS — sem instalação, direto no navegador do computador ou do celular.</p>
+                    <p>
+                        O SSena nasceu em 2006 como um programa em Delphi para Windows (versão 1.02), feito em Salvador-BA.
+                        Esta é a versão web: a mesma matriz de dezenas para marcar, a geração de cartões sem repetição,
+                        a conferência das dezenas sorteadas e as fórmulas de probabilidade — e mais dezenas fixas, filtros,
+                        desdobramento completo, frequência das dezenas, Timemania, Dia de Sorte, tema claro/escuro e modo offline.
+                    </p>
+
+                    <div class="stats">
+                        <div class="stat"><span class="stat-number" id="stat-games">8</span><span class="stat-label">Jogos</span></div>
+                        <div class="stat"><span class="stat-number">100%</span><span class="stat-label">Gratuito</span></div>
+                        <div class="stat"><span class="stat-number">📱💻</span><span class="stat-label">Celular e PC</span></div>
+                    </div>
+
+                    <h3>Autoria</h3>
+                    <p><strong>Antonino Costa da Silva</strong><br>Colaboração: <strong>Antonio Carlos Ferreira</strong></p>
+                    <blockquote class="about-quote">
+                        Caro amigo, se ganhar em algum dos jogos com a utilização deste programa, não se esqueça de dar
+                        a sua colaboração para novas pesquisas. Ficaremos imensamente agradecidos.
+                    </blockquote>
+
+                    <h3>Aviso</h3>
+                    <p>
+                        O SSena não tem ligação com a CAIXA nem com as Loterias CAIXA. Nenhum programa aumenta a chance de
+                        ganhar: todas as combinações têm a mesma probabilidade de serem sorteadas. Confira as regras e os
+                        resultados oficiais e jogue com responsabilidade. Os seus dados ficam só neste navegador.
+                    </p>
+
+                    <h3>Instale como app</h3>
+                    <p>
+                        O SSena funciona offline e pode ser instalado no celular ou no computador.
+                        No Android/Chrome use o botão <strong>Instalar</strong> no topo (ou o menu do navegador → “Instalar app”).
+                        No iPhone/iPad, abra no Safari, toque em <strong>Compartilhar</strong> e depois em
+                        <strong>Adicionar à Tela de Início</strong>.
+                    </p>
+
+                    <h3>Contato e redes sociais</h3>
+                    <div class="contacts">
+                        <a class="contact-btn" href="mailto:antoninocs@yahoo.com.br"><span data-icon="mail"></span> antoninocs@yahoo.com.br</a>
+                        <a class="contact-btn" href="https://github.com/antoninocs1/SSena" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span> GitHub</a>
+                        <a class="contact-btn" href="https://promoverobem.blogspot.com/" target="_blank" rel="noopener noreferrer"><span data-icon="globe"></span> Blog</a>
+                        <a class="contact-btn" href="https://instagram.com/promoverobem" target="_blank" rel="noopener noreferrer"><span data-icon="instagram"></span> @promoverobem</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page support" id="page-apoie" hidden>
+                <div class="page-inner">
+                    <div class="support-kicker"><span data-icon="heart"></span> Nos apoie</div>
+                    <h2>Apoie o SSena</h2>
+                    <p class="lead">Ajude-nos a manter o SSena gratuito e em constante evolução.</p>
+
+                    <div class="support-pix-card">
+                        <div class="support-pix-brand">
+                            <span class="support-pix-mark">PIX</span>
+                            <span>Doação via PIX</span>
+                        </div>
+                        <div class="support-pix-info">
+                            <span>Chave PIX</span>
+                            <strong id="support-pix-key">71988177989</strong>
+                        </div>
+                        <div class="support-pix-info">
+                            <span>Beneficiário</span>
+                            <strong>Antonino Costa da Silva</strong>
+                        </div>
+                        <button type="button" class="btn-primary" id="support-copy-pix">
+                            <span data-icon="copy"></span> Copiar chave PIX
+                        </button>
+                    </div>
+
+                    <p class="support-thanks" id="support-copy-feedback" aria-live="polite">Obrigado pelo seu apoio!</p>
+
+                    <section class="support-why">
+                        <h3>Por que doar?</h3>
+                        <ul>
+                            <li>Manter o SSena gratuito para todos</li>
+                            <li>Financiar novas funções e melhorias</li>
+                            <li>Sustentar os custos de hospedagem</li>
+                            <li>Ajudar a dedicar mais tempo ao desenvolvimento</li>
+                        </ul>
+                    </section>
+                </div>
+            </section>
+
+            <section class="player" id="player" hidden>
+                <div class="game-window" id="game-window">
+                    <div class="loading" id="loading">Carregando…</div>
+                    <iframe id="game-frame" title="Jogo" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+                </div>
+                <aside class="info" id="info"></aside>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="install-modal" hidden>
+        <div class="modal pwa-modal" role="dialog" aria-modal="true" aria-labelledby="install-title">
+            <h3 id="install-title">📲 Instalar o SSena</h3>
+            <p>Instale o SSena para abri-lo como um aplicativo, direto da tela inicial — funciona até sem internet.</p>
+            <ol class="pwa-steps" id="install-steps"></ol>
+            <p class="pwa-note" id="install-note"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-primary" id="install-ok">Entendi</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="update-toast" id="update-toast" role="status" hidden>
+        <span>Nova versão do SSena disponível.</span>
+        <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
+    </div>
+
+    <script src="hub/icons.js?v=1.000"></script>
+    <script src="hub/jogos.js?v=1.000"></script>
+    <script src="hub/probabilidade.js?v=1.000"></script>
+    <script src="hub/hub.js?v=1.000"></script>
+    <script src="hub/matematica.js?v=1.000"></script>
+</body>
+</html>

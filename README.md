@@ -1,0 +1,109 @@
+# 🍀 SSena — Loterias e Probabilidades
+
+Gerador de cartões, conferência de resultados e calculadora de probabilidades para as loterias,
+feito com **JavaScript, HTML e CSS puros**, sem frameworks e sem instalação. É a versão web do programa
+**SSena 1.02**, escrito em Delphi em 2006 (Salvador-BA), com o mesmo visual de menu do
+[DinoGames](https://github.com/antoninocs1/DinoGames): menu lateral, tema claro/escuro, PWA e modo offline.
+
+**Versão 1.000**
+
+## Jogos
+
+| Jogo | Volante | Sorteadas | Aposta | Prêmios |
+| --- | --- | --- | --- | --- |
+| Mega-Sena | 01–60 | 6 | 6 a 20 | 6, 5, 4 |
+| Quina | 01–80 | 5 | 5 a 15 | 5, 4, 3, 2 |
+| Dupla-Sena | 01–50 | 6 (2 sorteios) | 6 a 15 | 6, 5, 4, 3 |
+| Lotofácil | 01–25 | 15 | 15 a 20 | 15 a 11 |
+| Lotomania | 00–99 | 20 | 50 | 20 a 15 e 0 |
+| Timemania | 01–80 | 7 | 10 | 7 a 3 |
+| Dia de Sorte | 01–31 | 7 | 7 a 15 | 7 a 4 |
+| Personalizado (Custom) | você escolhe (00–100 e letras A–J) | você escolhe | 1 a 99 | — |
+
+As regras ficam em `hub/jogos.js`. Confira sempre as regras oficiais.
+
+## Do SSena em Delphi para a web
+
+Mantido do programa original:
+
+- **Matriz de dezenas** (volante) para marcar; dezenas marcadas em vermelho
+- Botões **Limpar**, **Selecionar todas**, **Inverter seleção**, **Inserir dezenas** e **Gerar dezenas aleatórias**
+- Configuração: dezenas apostadas (k), dezenas sorteadas (b), faixa (a), quantidade de cartões, **Permitir letras**, **Mostrar cabeçalho** e **Numerar cartões**
+- **Gerar cartões** sem repetir (com o contador de repetidos descartados, o "Rpt")
+- Editor de **Cartões** com limpar, salvar, abrir, exportar para o Excel (.csv), estatísticas, localizar e substituir
+- **Conferir dezenas sorteadas** com o relatório "Encontrado N cartões com X dezena(s)"
+- Rótulos de **Nº de combinações possíveis**, **Probabilidade (x)** e **(1/x)**, **Nº máximo de cartões**
+- As fórmulas `Fatorial`, `Binomial`, `WinProbability` e `SNumeroBinomial` (agora com BigInt: valores exatos)
+- As faixas com o nome de cada jogo e o trevo como símbolo; o letreiro "Programa SSena · Versão · Salvador-BA"; a dica na barra de status
+- Tudo salvo automaticamente (antes `SSena.CNF` e `SSena.TXT`; agora no navegador, separado por jogo). Abre os `.TXT` antigos (Windows-1252)
+
+Novidades:
+
+- Timemania, Dia de Sorte e regras atuais das loterias (ex.: Mega-Sena até 20 dezenas, Lotomania 00–99)
+- **Dezenas fixas** (📌 entram em todos os cartões) e **arrastar com o mouse** para marcar várias
+- **Desdobramento completo** (todas as combinações) e **filtros** de pares, soma e dezenas seguidas
+- **📐 PA/PG**: marca dezenas em progressão aritmética ou geométrica
+- **🔥 Mais usadas** e aba **Frequência** (mapa de calor das dezenas nos cartões)
+- Conferência da **Dupla-Sena** com 2 sorteios, faixas de prêmio por jogo, lista dos cartões premiados e destaque das sorteadas no volante
+- Aba **Probabilidades** com o cálculo de cada faixa, números binomiais, progressões e chance de ganhar jogando várias vezes
+- **Calculadora**: probabilidade, fatorial, binomial e arranjo, triângulo de Pascal, PA, PG e jogos repetidos, com passo a passo
+- **Tutorial de Matemática**: princípio da contagem, fatorial, arranjo, combinação, Pascal e binômio de Newton,
+  probabilidade, distribuição hipergeométrica, apostas múltiplas, PA, PG, valor esperado e os algoritmos do app —
+  cada um com conceito, desenvolvimento teórico, fórmulas, exemplo e o que foi aplicado no SSena, além de exercícios resolvidos
+- Compartilhar (WhatsApp), copiar, imprimir, atalhos (Ctrl+Enter gera, Ctrl+F localiza)
+
+## Recursos do app (modelo DinoGames)
+
+- Menu lateral recolhível (gaveta no celular), tema claro/escuro e efeito lanterna
+- Páginas **Sobre**, **Nos apoie** (PIX) e **Outros apps** (PCF e DinoGames)
+- **Contador de acessos** (Abacus, sem cadastro) e **versão** no rodapé do menu
+- **PWA**: instalar no celular ou computador; funciona offline (service worker)
+- Aviso **Nova versão disponível → Atualizar** e botão ⟳ para limpar cookies/cache
+
+## Como rodar localmente
+
+```bash
+npm start          # ou: node server.js
+# abra http://localhost:8080
+```
+
+Não há dependências para instalar — o `server.js` usa só o Node.js.
+
+## Nova versão
+
+```bash
+npm run versao            # 1.000 -> 1.001 (ou: npm run versao -- 1.100)
+```
+
+Atualiza a versão do rodapé (`hub/hub.js`), o cache do PWA (`sw.js`) e os `?v=` dos arquivos.
+
+Os ícones PNG do PWA são gerados por `npm run icones` (Python com Pillow), com o mesmo trevo de `assets/ssena.svg`.
+
+## Publicar (GitHub Pages)
+
+Todos os caminhos são relativos: ative em *Settings → Pages → Deploy from a branch → main / (root)*
+e o app fica em `https://antoninocs1.github.io/SSena/`.
+
+## Estrutura
+
+```
+index.html            # app principal: menu, início, calculadora, tutorial, sobre, nos apoie
+hub/hub.css           # estilos do menu (modelo DinoGames)
+hub/ssena.css         # estilos próprios (calculadora, tutorial, fórmula)
+hub/hub.js            # menu, páginas, tema, PWA, versão e contador de acessos
+hub/jogos.js          # catálogo e regras das loterias
+hub/probabilidade.js  # binomial (BigInt), probabilidade e formatação
+hub/matematica.js     # calculadora (probabilidade, fatorial, Pascal, PA, PG…)
+hub/icons.js          # ícones SVG e trevos de cada jogo
+Gerador/              # o gerador de cartões (abre como Gerador/index.html?jogo=<id>)
+assets/               # trevo do SSena, faixas dos jogos e ícones do PWA
+scripts/              # bump-version.js e gen-icons.py
+sw.js                 # service worker (offline)
+```
+
+## Aviso
+
+O SSena não tem ligação com a CAIXA. Nenhum programa aumenta a chance de ganhar: todas as combinações
+têm a mesma probabilidade. Jogue com responsabilidade.
+
+Autor: **Antonino Costa da Silva** · Colaboração: **Antonio Carlos Ferreira**

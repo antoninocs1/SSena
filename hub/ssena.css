@@ -1,0 +1,401 @@
+/* Estilos próprios do SSena (o resto vem de hub.css, o mesmo modelo do DinoGames). */
+
+.brand-text {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.home-logo {
+    animation: none;
+}
+
+
+/* Letreiro que corre, lembrança do PaintBox do programa em Delphi */
+.ticker {
+    max-width: 360px;
+    margin: 10px auto 0;
+    overflow: hidden;
+    white-space: nowrap;
+    font: 600 0.8rem ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: var(--brand);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 0;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.ticker span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: letreiro 16s linear infinite;
+}
+
+@keyframes letreiro {
+    to { transform: translateX(-100%); }
+}
+
+.disclaimer {
+    max-width: 640px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+.about-quote {
+    margin: 14px 0;
+    padding: 12px 16px;
+    border-left: 4px solid var(--brand);
+    background: color-mix(in srgb, var(--brand) 8%, transparent);
+    border-radius: 0 10px 10px 0;
+    font-style: italic;
+}
+
+/* Painel de regras ao lado do gerador */
+.rules {
+    display: grid;
+    gap: 6px;
+}
+
+.rules div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 8px;
+}
+
+.rules dt {
+    color: var(--text-dim);
+}
+
+.rules dd {
+    font-weight: 600;
+}
+
+.howto {
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    color: var(--text-dim);
+}
+
+.howto strong {
+    color: var(--text);
+}
+
+/* ---------- Calculadora e fórmula ---------- */
+
+.formula {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 22px 0 10px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    font: 700 1.25rem Georgia, "Times New Roman", serif;
+}
+
+.f-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.f-num {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 8px;
+    border-bottom: 2px solid currentColor;
+}
+
+.f-den {
+    padding-top: 8px;
+}
+
+.f-bin {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.25;
+    padding: 2px 10px;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    border-radius: 14px;
+}
+
+.f-bin.small {
+    font-size: 0.72em;
+    padding: 0 6px;
+    vertical-align: middle;
+    border-radius: 8px;
+}
+
+.f-legend {
+    display: grid;
+    gap: 4px;
+    padding-left: 18px;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+}
+
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 18px 0 12px;
+}
+
+.calc-grid label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+.calc-grid input,
+.calc-grid select {
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-width: 0;
+}
+
+.calc-out p {
+    margin: 6px 0;
+}
+
+.calc-err {
+    color: #f87171;
+}
+
+.calc-bin {
+    font-size: 1.05rem;
+}
+
+.prob-table {
+    width: 100%;
+    margin-top: 12px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.prob-table th,
+.prob-table td {
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.prob-table th {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+}
+
+@media (max-width: 520px) {
+    .formula {
+        font-size: 1rem;
+        gap: 6px;
+        padding: 12px 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker span {
+        animation: none;
+    }
+}
+
+/* ---------- Calculadora e Tutorial ---------- */
+
+.page-inner.wide {
+    max-width: 920px;
+}
+
+.page-inner a:not(.contact-btn):not(.btn-primary) {
+    color: var(--brand);
+    text-decoration: underline;
+}
+
+.calc-nav,
+.tut-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 16px 0 4px;
+}
+
+.calc-nav a,
+.tut-toc a {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    text-decoration: none !important;
+    color: var(--text) !important;
+    background: var(--bg-elev);
+}
+
+.calc-nav a:hover,
+.tut-toc a:hover {
+    border-color: var(--brand);
+}
+
+.calc-box,
+.tut {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    scroll-margin-top: 12px;
+}
+
+.calc-box h3,
+.tut h3 {
+    margin: 0 0 8px;
+    font-size: 1.1rem;
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.calc-box .calc-grid {
+    margin: 12px 0 8px;
+}
+
+.calc-out {
+    overflow-x: auto;
+}
+
+.calc-out p {
+    margin: 6px 0;
+}
+
+.calc-note {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.pascal {
+    display: grid;
+    gap: 3px;
+    margin: 8px 0;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+    overflow-x: auto;
+}
+
+.pas-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    position: relative;
+    min-width: max-content;
+    padding: 0 110px 0 48px;
+}
+
+.pas-row em {
+    position: absolute;
+    left: 0;
+    font-style: normal;
+    color: var(--text-dim);
+}
+
+.pas-row small {
+    position: absolute;
+    right: 0;
+    color: var(--text-dim);
+}
+
+.pas-row span {
+    min-width: 34px;
+    padding: 2px 4px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.pas-row span.hl {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-weight: 700;
+}
+
+.pas-row span.hl2 {
+    border-color: var(--brand);
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.tut h4 {
+    margin: 12px 0 4px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brand);
+}
+
+.tut p,
+.tut li {
+    line-height: 1.6;
+}
+
+.tut ul {
+    padding-left: 20px;
+    display: grid;
+    gap: 4px;
+}
+
+.tut code {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--bg-hover);
+    font-size: 0.88em;
+}
+
+.tut-formula {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-left: 4px solid var(--brand);
+    border-radius: 0 8px 8px 0;
+    background: color-mix(in srgb, var(--brand) 9%, transparent);
+    font: 600 1rem Georgia, "Times New Roman", serif;
+    overflow-x: auto;
+}
+
+.tut-legend {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.tut details {
+    margin: 8px 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.tut summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.tut details p {
+    margin-top: 6px;
+}
+
+.cards-extra {
+    margin-top: 16px;
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSena - Gerador</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/ssena.svg">
+    <script>
+        // Mesmo tema do app (definido no menu do SSena).
+        (function () {
+            var theme = "dark";
+            try {
+                theme = localStorage.getItem("ssena-theme") ||
+                    (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            } catch (e) { /* armazenamento indisponível */ }
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css?v=1.000">
+</head>
+<body>
+    <main class="app" id="app">
+        <header class="bar">
+            <div class="brand">
+                <span class="brand-mark" id="brand-icon" aria-hidden="true"></span>
+                <div>
+                    <p class="eyebrow">Gerador de cartões</p>
+                    <h1 id="jogo-titulo">SSena</h1>
+                    <img class="faixa-img" id="jogo-faixa" alt="" hidden>
+                </div>
+            </div>
+            <div class="chips" id="chips" aria-live="polite"></div>
+        </header>
+
+        <section class="top">
+            <!-- Volante (a matriz de dezenas do SSena em Delphi) -->
+            <div class="card volante-card">
+                <div class="card-head">
+                    <h2>Dezenas escolhidas</h2>
+                    <div class="seg" role="radiogroup" aria-label="O que o toque faz no volante">
+                        <button type="button" class="seg-btn on" data-modo="marcar" role="radio" aria-checked="true" title="Toque marca ou desmarca a dezena (arraste com o mouse para marcar várias)">✔ Marcar</button>
+                        <button type="button" class="seg-btn" data-modo="fixar" role="radio" aria-checked="false" title="Toque fixa a dezena: ela entra em todos os cartões gerados">📌 Fixar</button>
+                    </div>
+                </div>
+                <div class="volante" id="volante" role="group" aria-label="Volante de dezenas"></div>
+                <div class="legenda">
+                    <span><i class="lg lg-marcada"></i> marcada</span>
+                    <span><i class="lg lg-fixa"></i> fixa (em todos os cartões)</span>
+                    <span id="lg-sorteada" hidden><i class="lg lg-sorteada"></i> sorteada <button type="button" class="link" id="btn-ocultar-sorteio" title="Tirar o destaque das dezenas sorteadas">ocultar</button></span>
+                </div>
+                <div class="acoes">
+                    <button type="button" class="btn" id="btn-limpar" title="Desmarca todas as dezenas (Limpa Dezenas)">🧹 Limpar</button>
+                    <button type="button" class="btn" id="btn-todas" title="Marca todas as dezenas do volante (Selecionar Todas Dezenas)">☑ Todas</button>
+                    <button type="button" class="btn" id="btn-inverter" title="Marca as desmarcadas e desmarca as marcadas (Inverter Seleção)">⇄ Inverter</button>
+                    <button type="button" class="btn" id="btn-inserir" title="Digita uma lista de dezenas para marcar (Inserir Dezenas)">⌨ Inserir</button>
+                    <button type="button" class="btn" id="btn-aleatorias" title="Sorteia uma quantidade de dezenas e marca no volante (Gerar Dezenas Aleatórias)">🎲 Aleatórias</button>
+                    <button type="button" class="btn" id="btn-progressao" title="Marca dezenas em progressão aritmética (PA) ou geométrica (PG)">📐 PA/PG</button>
+                    <button type="button" class="btn" id="btn-frequentes" title="Marca as dezenas que mais aparecem nos cartões do editor">🔥 Mais usadas</button>
+                </div>
+                <p class="marcadas" id="marcadas"></p>
+            </div>
+
+            <!-- Configuração -->
+            <div class="card config-card">
+                <div class="card-head"><h2>Configuração</h2></div>
+                <div class="campos">
+                    <label class="campo">
+                        <span>Dezenas por cartão (k) <small id="k-max"></small></span>
+                        <span class="spin"><button type="button" data-spin="k" data-d="-1" aria-label="Menos">−</button><input type="number" id="cfg-k" inputmode="numeric"><button type="button" data-spin="k" data-d="1" aria-label="Mais">+</button></span>
+                    </label>
+                    <label class="campo">
+                        <span>Quantidade de cartões</span>
+                        <span class="spin"><button type="button" data-spin="qc" data-d="-1" aria-label="Menos">−</button><input type="number" id="cfg-qc" inputmode="numeric"><button type="button" data-spin="qc" data-d="1" aria-label="Mais">+</button></span>
+                    </label>
+                    <label class="campo livre-only">
+                        <span>Dezenas sorteadas (b)</span>
+                        <span class="spin"><button type="button" data-spin="b" data-d="-1" aria-label="Menos">−</button><input type="number" id="cfg-b" inputmode="numeric"><button type="button" data-spin="b" data-d="1" aria-label="Mais">+</button></span>
+                    </label>
+                    <div class="campo livre-only">
+                        <span>Faixa (a): de … até</span>
+                        <span class="faixa"><input type="number" id="cfg-de" min="0" max="100" inputmode="numeric" aria-label="Faixa de"><em>a</em><input type="number" id="cfg-ate" min="0" max="100" inputmode="numeric" aria-label="Faixa até"></span>
+                    </div>
+                    <label class="campo campo-largo">
+                        <span>Como gerar</span>
+                        <select id="cfg-modo">
+                            <option value="aleatorio">Aleatório, sem repetir cartões</option>
+                            <option value="todas">Todas as combinações (desdobramento)</option>
+                        </select>
+                    </label>
+                </div>
+
+                <details class="filtros" id="filtros">
+                    <summary>Filtros <small id="filtros-resumo"></small></summary>
+                    <div class="campos">
+                        <label class="campo"><span>Pares: mín.</span><input type="number" id="f-parmin" min="0" placeholder="—"></label>
+                        <label class="campo"><span>Pares: máx.</span><input type="number" id="f-parmax" min="0" placeholder="—"></label>
+                        <label class="campo"><span>Soma: mín.</span><input type="number" id="f-somamin" min="0" placeholder="—"></label>
+                        <label class="campo"><span>Soma: máx.</span><input type="number" id="f-somamax" min="0" placeholder="—"></label>
+                        <label class="campo campo-largo"><span>Máx. de dezenas seguidas (ex.: 3 = no máximo 07-08-09)</span><input type="number" id="f-seqmax" min="1" placeholder="—"></label>
+                    </div>
+                    <button type="button" class="link" id="btn-filtros-limpar">Limpar filtros</button>
+                </details>
+
+                <div class="checks">
+                    <label class="livre-only"><input type="checkbox" id="cfg-letras"> Permitir letras (A–J)</label>
+                    <label><input type="checkbox" id="cfg-cabecalho"> Mostrar cabeçalho</label>
+                    <label><input type="checkbox" id="cfg-numerar"> Numerar cartões</label>
+                    <label><input type="checkbox" id="cfg-substituir"> Limpar o editor antes de gerar</label>
+                </div>
+
+                <button type="button" class="btn primary grande" id="btn-gerar" title="Gera os cartões com as dezenas marcadas (Ctrl+Enter)">✨ Gerar cartões</button>
+                <div class="resumo" id="resumo"></div>
+            </div>
+        </section>
+
+        <!-- Abas: Cartões, Conferência, Probabilidades, Frequência -->
+        <section class="card abas-card">
+            <div class="abas" role="tablist">
+                <button type="button" class="aba on" role="tab" data-aba="cartoes" aria-selected="true">Cartões <small id="n-cartoes"></small></button>
+                <button type="button" class="aba" role="tab" data-aba="conferencia" aria-selected="false">Conferência</button>
+                <button type="button" class="aba" role="tab" data-aba="probabilidades" aria-selected="false">Probabilidades</button>
+                <button type="button" class="aba" role="tab" data-aba="frequencia" aria-selected="false">Frequência</button>
+            </div>
+
+            <div class="toolbar" id="toolbar">
+                <button type="button" class="tb" id="tb-conferir" title="Conferir as dezenas sorteadas nos cartões">🎯 <span>Conferir</span></button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb" id="tb-limpar" title="Limpar o editor">🗑 <span>Limpar</span></button>
+                <button type="button" class="tb" id="tb-copiar" title="Copiar o texto">📋 <span>Copiar</span></button>
+                <button type="button" class="tb" id="tb-compartilhar" title="Compartilhar (WhatsApp, e-mail…)">📤 <span>Compartilhar</span></button>
+                <button type="button" class="tb" id="tb-baixar" title="Salvar em arquivo .txt">💾 <span>Salvar .txt</span></button>
+                <button type="button" class="tb" id="tb-abrir" title="Abrir um arquivo .txt de cartões">📂 <span>Abrir</span></button>
+                <button type="button" class="tb" id="tb-csv" title="Exportar para o Excel (.csv)">📊 <span>Excel</span></button>
+                <button type="button" class="tb" id="tb-imprimir" title="Imprimir">🖨 <span>Imprimir</span></button>
+                <span class="tb-sep"></span>
+                <button type="button" class="tb" id="tb-localizar" title="Localizar e substituir (Ctrl+F)">🔍 <span>Localizar</span></button>
+                <button type="button" class="tb" id="tb-estatisticas" title="Estatísticas do editor">ℹ <span>Estatísticas</span></button>
+                <input type="file" id="file-abrir" accept=".txt,.csv,text/plain" hidden>
+            </div>
+
+            <div class="findbar" id="findbar" hidden>
+                <input type="text" id="find-text" placeholder="Localizar" aria-label="Texto para localizar">
+                <input type="text" id="find-repl" placeholder="Substituir por" aria-label="Substituir por">
+                <button type="button" class="btn" id="find-next">Próximo</button>
+                <button type="button" class="btn" id="find-replace">Substituir</button>
+                <button type="button" class="btn" id="find-all">Substituir todos</button>
+                <button type="button" class="btn icon" id="find-close" aria-label="Fechar">✕</button>
+            </div>
+
+            <div class="painel" data-painel="cartoes">
+                <textarea id="editor" spellcheck="false" wrap="off" placeholder="Os cartões gerados aparecem aqui. Você também pode digitar ou colar cartões (dezenas separadas por ;) e depois conferir."></textarea>
+            </div>
+            <div class="painel" data-painel="conferencia" hidden>
+                <div id="conferencia" class="conferencia"></div>
+            </div>
+            <div class="painel" data-painel="probabilidades" hidden>
+                <div id="probabilidades" class="probabilidades"></div>
+            </div>
+            <div class="painel" data-painel="frequencia" hidden>
+                <div id="frequencia" class="frequencia"></div>
+            </div>
+        </section>
+
+        <footer class="status">
+            <span id="status-hint">Pronto.</span>
+            <span class="status-ticker" aria-hidden="true"><span id="status-ticker"></span></span>
+        </footer>
+    </main>
+
+    <!-- Impressão: só os cartões -->
+    <pre class="print-only" id="print-area"></pre>
+
+    <dialog class="dlg" id="dlg">
+        <form method="dialog" id="dlg-form">
+            <h3 id="dlg-title">SSena</h3>
+            <div id="dlg-msg" class="dlg-msg"></div>
+            <label class="dlg-field" id="dlg-field1" hidden><span id="dlg-label1"></span><input type="text" id="dlg-input1" autocomplete="off"></label>
+            <label class="dlg-field" id="dlg-field2" hidden><span id="dlg-label2"></span><input type="text" id="dlg-input2" autocomplete="off"></label>
+            <div class="dlg-actions">
+                <button type="button" class="btn" id="dlg-cancel">Cancelar</button>
+                <button type="submit" class="btn primary" id="dlg-ok" value="ok">OK</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script src="../hub/jogos.js?v=1.000"></script>
+    <script src="../hub/icons.js?v=1.000"></script>
+    <script src="../hub/probabilidade.js?v=1.000"></script>
+    <script src="gerador.js?v=1.000"></script>
+</body>
+</html>
