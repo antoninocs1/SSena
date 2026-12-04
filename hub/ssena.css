@@ -5,8 +5,17 @@
     letter-spacing: 0.01em;
 }
 
+/* Trevo da tela inicial: gira devagar (para quem pede menos movimento no sistema, fica parado). */
 .home-logo {
-    animation: none;
+    animation: girar-trevo 14s linear infinite;
+}
+
+.home-logo:hover {
+    animation-duration: 3s;
+}
+
+@keyframes girar-trevo {
+    to { transform: rotate(360deg); }
 }
 
 
