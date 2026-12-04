@@ -121,6 +121,9 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; border-left: 4px solid var(--
 }
 .sorteados .num.fixa { background: var(--fixa); color: #1a1300; }
 @keyframes surgir { from { opacity: 0; transform: translateY(4px); } }
+.btn.mini { min-height: 28px; padding: 2px 8px; font-size: 12px; margin-left: 4px; }
+.dz.piscar { animation: piscar .7s ease 2; }
+@keyframes piscar { 50% { box-shadow: 0 0 0 3px var(--jogo); transform: scale(1.06); } }
 .sorte-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--text-dim); }
 .sorte-acoes span { flex: 1 1 200px; }
 
@@ -354,7 +357,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .status-ticker span, .sorteados li { animation: none; }
+    .status-ticker span, .sorteados li, .dz.piscar { animation: none; }
 }
 
 /* ---------- Impressão: só os cartões ---------- */

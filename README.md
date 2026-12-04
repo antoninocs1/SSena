@@ -39,7 +39,7 @@ Mantido do programa original:
 
 Novidades:
 
-- **🎲 Números aleatórios** em destaque: jogo pronto em um clique (Surpresinha), sem marcar nada, com o gerador criptográfico do navegador (`crypto.getRandomValues`, sem viés)
+- **🎲 Números aleatórios** em destaque: jogo pronto em um clique (Surpresinha), sem marcar nada, com o gerador criptográfico do navegador (`crypto.getRandomValues`, sem viés); **✔ Marcar no volante** leva os números gerados (todos ou de um cartão só) para a matriz do jogo
 - **Guia de passos** (1 Marque → 2 Configure → 3 Gere → 4 Confira) que mostra o passo atual; sem dezenas marcadas, *Gerar cartões* oferece o sorteio no volante inteiro
 - Timemania, Dia de Sorte e regras atuais das loterias (ex.: Mega-Sena até 20 dezenas, Lotomania 00–99)
 - **Dezenas fixas** (📌 entram em todos os cartões) e **arrastar com o mouse** para marcar várias

@@ -669,11 +669,12 @@
     const mostrarSorteados = (cartoes, rapido) => {
         const fix = new Set(S.fixas);
         const lista = cartoes.slice(0, MOSTRAR).map((c, i) => `
-            <li style="--i:${Math.min(i, 12)}"><span class="n">${i + 1}</span>${c.map((t) => `<span class="num${fix.has(t) ? " fixa" : ""}">${t}</span>`).join("")}</li>`).join("");
+            <li style="--i:${Math.min(i, 12)}"><span class="n">${i + 1}</span>${c.map((t) => `<span class="num${fix.has(t) ? " fixa" : ""}">${t}</span>`).join("")}<button type="button" class="btn mini" data-marcar="${i}" title="Marcar as dezenas do cartão ${i + 1} no volante">✔ Marcar</button></li>`).join("");
         sorte.res.innerHTML = `
             <ol class="sorteados">${lista}</ol>
             <div class="sorte-acoes">
                 <span>${cartoes.length > MOSTRAR ? `Mostrando ${MOSTRAR} de ${P.fmtInt(cartoes.length)} cartões. ` : ""}Também estão na aba <strong>Cartões</strong>.</span>
+                <button type="button" class="btn primary" id="sorte-marcar" title="Marca no volante as dezenas de ${cartoes.length === 1 ? "o cartão gerado" : `todos os ${P.fmtInt(cartoes.length)} cartões gerados`}">✔ Marcar no volante</button>
                 <button type="button" class="btn" id="sorte-copiar">📋 Copiar</button>
                 <button type="button" class="btn" id="sorte-compartilhar">📤 Compartilhar</button>
                 ${rapido ? `<button type="button" class="btn" id="sorte-denovo">🎲 Gerar de novo</button>` : ""}
@@ -686,7 +687,28 @@
             else window.open(`https://wa.me/?text=${encodeURIComponent(t.slice(0, 6000))}`, "_blank", "noopener");
         });
         $("sorte-denovo")?.addEventListener("click", () => $("btn-sorte").click());
+        $("sorte-marcar").addEventListener("click", () => marcarNoVolante(cartoes.flat(),
+            cartoes.length === 1 ? "Dezenas do cartão marcadas no volante" : `Dezenas dos ${P.fmtInt(cartoes.length)} cartões marcadas no volante`));
+        sorte.res.querySelectorAll("[data-marcar]").forEach((btn) => btn.addEventListener("click", () =>
+            marcarNoVolante(cartoes[Number(btn.dataset.marcar)], `Cartão ${Number(btn.dataset.marcar) + 1} marcado no volante`)));
         $("sorte-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    /**
+     * Marca no volante (a matriz do jogo) as dezenas geradas, no lugar das marcadas antes.
+     * As dezenas fixas continuam fixas.
+     */
+    const marcarNoVolante = (dezenas, msg) => {
+        const u = new Set(universo());
+        const novas = [...new Set(dezenas)].filter((t) => u.has(t) && !S.fixas.includes(t)).sort(cmpTok);
+        S.marcadas = novas;
+        renderVolante();
+        save();
+        novas.forEach((t) => ui.volante.querySelector(`[data-t="${t}"]`)?.classList.add("piscar"));
+        setTimeout(() => ui.volante.querySelectorAll(".piscar").forEach((el) => el.classList.remove("piscar")), 1400);
+        ui.volante.scrollIntoView({ behavior: "smooth", block: "center" });
+        status(`${msg}: ${novas.join(";")}${novas.length ? ";" : ""}`);
+        toast(`${msg} (${novas.length + S.fixas.length} dezenas)`);
     };
 
     // ---------- Guia de passos ----------
