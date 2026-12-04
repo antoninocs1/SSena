@@ -30,6 +30,7 @@
         letras: false, cabecalho: true, numerar: true, substituir: false, modo: "aleatorio",
         filtros: { parmin: "", parmax: "", somamin: "", somamax: "", seqmax: "" },
         marcadas: [], fixas: [], editor: "", sorteio: [], sorteio2: [], conferido: false, aba: "cartoes", sorteQtd: 1, sorteOrigem: "volante",
+        ultimos: [], ultimosRapido: false,
     });
     const load = () => {
         try {
@@ -41,11 +42,13 @@
     const S = load();
     if (!LIVRE) { S.b = R.sorteadas; S.de = R.de; S.ate = R.ate; S.letras = false; }
     let saveTimer = 0;
+    const gravar = () => {
+        clearTimeout(saveTimer);
+        try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* cheio ou indisponível */ }
+    };
     const save = () => {
         clearTimeout(saveTimer);
-        saveTimer = setTimeout(() => {
-            try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* cheio ou indisponível */ }
-        }, 300);
+        saveTimer = setTimeout(gravar, 300);
     };
 
     // ---------- Dezenas ----------
@@ -634,10 +637,16 @@
         mostrarAba("cartoes");
         ui.editor.scrollTop = ui.editor.scrollHeight;
         const ms = Math.round(performance.now() - t0);
-        status(`${P.fmtInt(cartoes.length)} cartões gerados em ${ms} ms` +
+        const nCart = cartoes.length === 1 ? "1 cartão gerado" : `${P.fmtInt(cartoes.length)} cartões gerados`;
+        status(`${nCart} em ${ms} ms` +
             (repetidos ? ` · ${P.fmtInt(repetidos)} repetidos descartados` : "") +
             (rejeitados ? ` · ${P.fmtInt(rejeitados)} barrados pelos filtros` : "") + ".");
-        toast(`${P.fmtInt(cartoes.length)} cartões gerados`);
+        toast(nCart);
+        // Guarda os últimos números gerados para mostrar de novo ao voltar a este jogo.
+        S.ultimos = cartoes.slice(0, MOSTRAR);
+        S.ultimosTotal = cartoes.length;
+        S.ultimosRapido = !!opts.rapido;
+        save();
         mostrarSorteados(cartoes, opts.rapido);
     };
     $("btn-gerar").addEventListener("click", () => gerar());
@@ -666,15 +675,21 @@
 
     /** Mostra em destaque os cartões que acabaram de ser gerados. */
     const MOSTRAR = 30;
-    const mostrarSorteados = (cartoes, rapido) => {
+    const mostrarSorteados = (cartoes, rapido, total = cartoes.length, rolar = true) => {
         const fix = new Set(S.fixas);
-        const lista = cartoes.slice(0, MOSTRAR).map((c, i) => `
-            <li style="--i:${Math.min(i, 12)}"><span class="n">${i + 1}</span>${c.map((t) => `<span class="num${fix.has(t) ? " fixa" : ""}">${t}</span>`).join("")}<button type="button" class="btn mini" data-marcar="${i}" title="Marcar as dezenas do cartão ${i + 1} no volante">✔ Marcar</button></li>`).join("");
+        cartoes = cartoes.slice(0, MOSTRAR);
+        const lista = cartoes.map((c, i) => `
+            <li style="--i:${Math.min(i, 12)}"><span class="n">${i + 1}</span>${c.map((t) => `<span class="num${fix.has(t) ? " fixa" : ""}">${t}</span>`).join("")}${cartoes.length > 1 ? `<button type="button" class="btn mini" data-marcar="${i}" title="Marcar só as dezenas do cartão ${i + 1} no volante">✔ Marcar este</button>` : ""}</li>`).join("");
         sorte.res.innerHTML = `
+            <div class="marcar-bar">
+                <button type="button" class="btn marcar-btn" id="sorte-marcar" title="Marca no volante (a matriz do jogo) as dezenas ${cartoes.length === 1 ? "do cartão gerado" : `dos ${P.fmtInt(cartoes.length)} cartões gerados`}">
+                    ✔ Marcar ${cartoes.length === 1 ? "estes números" : "os números"} no volante
+                </button>
+                <span>Leva as dezenas sorteadas para a matriz do jogo — depois é só ajustar ou gerar mais cartões com elas.</span>
+            </div>
             <ol class="sorteados">${lista}</ol>
             <div class="sorte-acoes">
-                <span>${cartoes.length > MOSTRAR ? `Mostrando ${MOSTRAR} de ${P.fmtInt(cartoes.length)} cartões. ` : ""}Também estão na aba <strong>Cartões</strong>.</span>
-                <button type="button" class="btn primary" id="sorte-marcar" title="Marca no volante as dezenas de ${cartoes.length === 1 ? "o cartão gerado" : `todos os ${P.fmtInt(cartoes.length)} cartões gerados`}">✔ Marcar no volante</button>
+                <span>${total > cartoes.length ? `Mostrando ${cartoes.length} de ${P.fmtInt(total)} cartões. ` : ""}Também estão na aba <strong>Cartões</strong>.</span>
                 <button type="button" class="btn" id="sorte-copiar">📋 Copiar</button>
                 <button type="button" class="btn" id="sorte-compartilhar">📤 Compartilhar</button>
                 ${rapido ? `<button type="button" class="btn" id="sorte-denovo">🎲 Gerar de novo</button>` : ""}
@@ -691,7 +706,7 @@
             cartoes.length === 1 ? "Dezenas do cartão marcadas no volante" : `Dezenas dos ${P.fmtInt(cartoes.length)} cartões marcadas no volante`));
         sorte.res.querySelectorAll("[data-marcar]").forEach((btn) => btn.addEventListener("click", () =>
             marcarNoVolante(cartoes[Number(btn.dataset.marcar)], `Cartão ${Number(btn.dataset.marcar) + 1} marcado no volante`)));
-        $("sorte-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (rolar) $("sorte-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
 
     /**
@@ -1152,6 +1167,15 @@
         else if (e.key === "Escape" && !findbar.hidden) findbar.hidden = true;
     });
 
+    // ---------- Salva na hora ao sair ou trocar de jogo (nada se perde) ----------
+    const salvarJa = () => {
+        clearTimeout(editorTimer);
+        S.editor = ui.editor.value;
+        gravar();
+    };
+    window.addEventListener("pagehide", salvarJa);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) salvarJa(); });
+
     // ---------- Início ----------
     normalizar();
     ui.editor.value = S.editor || "";
@@ -1163,4 +1187,5 @@
     renderVolante();
     atualizarContagem();
     mostrarAba(S.aba || "cartoes");
+    if (S.ultimos?.length) mostrarSorteados(S.ultimos, S.ultimosRapido, S.ultimosTotal || S.ultimos.length, false);
 })();

@@ -10,7 +10,10 @@
     const gameList = $("game-list");
     const cards = $("cards");
     const player = $("player");
-    const frame = $("game-frame");
+    // Uma janela (iframe) para cada jogo aberto: ao trocar de jogo a anterior só fica escondida,
+    // então nada da tela se perde (números gerados, aba, rolagem, conferência…).
+    const frames = new Map();
+    let frame = null;
     const loading = $("loading");
     const info = $("info");
     const gameWindow = $("game-window");
@@ -152,6 +155,7 @@
     // ---------- Navegação ----------
 
     const focusGame = () => {
+        if (!frame) return;
         try {
             frame.focus();
             frame.contentWindow?.focus();
@@ -170,7 +174,25 @@
         });
     };
 
-    const setFrameSrc = (src) => { frame.src = src; };
+    const frameDe = (game) => {
+        let f = frames.get(game.id);
+        if (f) return f;
+        f = document.createElement("iframe");
+        f.title = game.title;
+        f.allow = "fullscreen; clipboard-write";
+        f.dataset.id = game.id;
+        f.hidden = true;
+        f.addEventListener("load", () => {
+            f.dataset.loaded = "1";
+            if (f === frame) { loading.hidden = true; focusGame(); }
+        });
+        // O mouse sobre o jogo não gera eventos no hub: apaga a lanterna.
+        f.addEventListener("mouseenter", () => hideGlow());
+        f.src = withVersion(gamePath(game));
+        gameWindow.appendChild(f);
+        frames.set(game.id, f);
+        return f;
+    };
 
     const openGame = (game) => {
         if (currentGame?.id === game.id) {
@@ -184,18 +206,19 @@
         showPage(null);
         setGameUi(true);
         player.style.setProperty("--accent", game.color);
-        loading.hidden = false;
         renderInfo(game);
 
-        frame.title = game.title;
-        setFrameSrc(withVersion(gamePath(game)));
+        frames.forEach((f) => (f.hidden = true));
+        frame = frameDe(game);
+        frame.hidden = false;
+        loading.hidden = frame.dataset.loaded === "1";
+        if (!loading.hidden) return;
+        focusGame();
     };
 
     const openPage = (name) => {
-        if (currentGame) {
-            currentGame = null;
-            setFrameSrc("about:blank");
-        }
+        // Os jogos abertos continuam carregados (só escondidos) para voltar como estavam.
+        currentGame = null;
         setGameUi(false);
         showPage(name);
         title.textContent = PAGES[name].title;
@@ -228,11 +251,6 @@
         closeMobileMenu();
     };
 
-    frame.addEventListener("load", () => {
-        if (frame.src.endsWith("about:blank")) return;
-        loading.hidden = true;
-        focusGame();
-    });
 
     // ---------- Menu lateral ----------
 
@@ -282,7 +300,9 @@
         btn.title = label;
         btn.setAttribute("aria-label", label);
         // O gerador (no quadro) acompanha o tema do app.
-        try { frame.contentWindow?.postMessage({ type: "ssena-tema", theme }, "*"); } catch { /* sem jogo */ }
+        frames.forEach((f) => {
+            try { f.contentWindow?.postMessage({ type: "ssena-tema", theme }, "*"); } catch { /* sem jogo */ }
+        });
     };
 
     $("btn-theme").addEventListener("click", () => {
@@ -333,11 +353,9 @@
             document.addEventListener("mousemove", onGlowMove, { passive: true });
             root.addEventListener("mouseleave", hideGlow);
             // O mouse sobre o jogo não gera eventos no hub: apaga a luz para não ficar parada.
-            frame.addEventListener("mouseenter", hideGlow);
         } else {
             document.removeEventListener("mousemove", onGlowMove);
             root.removeEventListener("mouseleave", hideGlow);
-            frame.removeEventListener("mouseenter", hideGlow);
             $("ssena-luz")?.remove();
         }
     };
@@ -362,6 +380,7 @@
     $("btn-reload").addEventListener("click", () => {
         if (!currentGame) return;
         loading.hidden = false;
+        frame.dataset.loaded = "";
         frame.src = withVersion(gamePath(currentGame));
     });
 
