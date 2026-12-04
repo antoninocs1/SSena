@@ -28,6 +28,10 @@ const APP_FILES = [
     "Gerador/index.html",
     "Gerador/style.css",
     "Gerador/gerador.js",
+    "Gerador/resultados.js",
+    "dados/mega-sena.csv",
+    "dados/quina.csv",
+    "dados/lotofacil.csv",
 ];
 
 self.addEventListener("install", (event) => {

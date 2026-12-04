@@ -147,6 +147,7 @@
                 <li>Opcional: use <strong>📌 Fixar</strong> para dezenas que devem estar em todos os cartões.</li>
                 <li>Escolha quantas dezenas por cartão e quantos cartões, e toque em <strong>Gerar cartões</strong>.</li>
                 <li>Depois do sorteio, use <strong>Conferir</strong> e digite as dezenas sorteadas.</li>
+                ${game.historico ? `<li>Na aba <strong>📈 Resultados</strong>: todos os concursos, as dezenas que mais saíram e as <strong>Dezenas para jogar</strong>, que vão direto para o volante.</li>` : ""}
             </ol>
             <p class="hint">Tudo fica salvo neste navegador, separado por jogo.</p>
         `;

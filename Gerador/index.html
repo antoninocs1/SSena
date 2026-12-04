@@ -59,6 +59,8 @@
                         <select id="sorte-origem">
                             <option value="volante">Todo o volante</option>
                             <option value="marcadas">Só as dezenas marcadas</option>
+                            <option value="quentes" class="so-hist">Ponderado: mais sorteadas (histórico)</option>
+                            <option value="frias" class="so-hist">Ponderado: menos sorteadas (histórico)</option>
                         </select>
                     </label>
                     <button type="button" class="btn primary sorte-btn" id="btn-sorte" title="Gera cartões com dezenas aleatórias (Surpresinha)">🎲 Gerar números</button>
@@ -148,13 +150,14 @@
             </div>
         </section>
 
-        <!-- Abas: Cartões, Conferência, Probabilidades, Frequência -->
+        <!-- Abas: Cartões, Conferência, Probabilidades, Frequência, Resultados -->
         <section class="card abas-card">
             <div class="abas" role="tablist">
                 <button type="button" class="aba on" role="tab" data-aba="cartoes" aria-selected="true">Cartões <small id="n-cartoes"></small></button>
                 <button type="button" class="aba" role="tab" data-aba="conferencia" aria-selected="false">Conferência</button>
                 <button type="button" class="aba" role="tab" data-aba="probabilidades" aria-selected="false">Probabilidades</button>
                 <button type="button" class="aba" role="tab" data-aba="frequencia" aria-selected="false">Frequência</button>
+                <button type="button" class="aba aba-res" role="tab" data-aba="resultados" aria-selected="false">📈 Resultados</button>
             </div>
 
             <div class="toolbar" id="toolbar">
@@ -194,6 +197,10 @@
             <div class="painel" data-painel="frequencia" hidden>
                 <div id="frequencia" class="frequencia"></div>
             </div>
+            <div class="painel" data-painel="resultados" hidden>
+                <div id="resultados" class="resultados"></div>
+                <input type="file" id="file-resultados" accept=".xlsx,.xlsm,.csv,.txt,text/csv,text/plain" hidden>
+            </div>
         </section>
 
         <footer class="status">
@@ -224,6 +231,7 @@
     <script src="../hub/jogos.js?v=1.000"></script>
     <script src="../hub/icons.js?v=1.000"></script>
     <script src="../hub/probabilidade.js?v=1.000"></script>
+    <script src="resultados.js?v=1.000"></script>
     <script src="gerador.js?v=1.000"></script>
 </body>
 </html>

@@ -435,6 +435,22 @@
         return arr.slice(0, qtd);
     };
 
+    /**
+     * Sorteio ponderado sem reposição: cada dezena tem chance proporcional ao seu peso
+     * (usado com os pesos do histórico de resultados). Mesmo gerador criptográfico.
+     */
+    const amostraPonderada = (lista, qtd, peso) => {
+        const resto = lista.slice(), out = [];
+        while (out.length < qtd && resto.length) {
+            const pesos = resto.map((t) => Math.max(0, peso.get(t) ?? 1));
+            const soma = pesos.reduce((s, w) => s + w, 0);
+            let r = (aleatorio(0x40000000) / 0x40000000) * soma, i = 0;
+            while (i < resto.length - 1 && r >= pesos[i]) r -= pesos[i++];
+            out.push(resto.splice(i, 1)[0]);
+        }
+        return out;
+    };
+
     $("btn-aleatorias").addEventListener("click", async () => {
         const u = universo().filter((t) => !isLetra(t));
         const r = await ask({ title: "Dezenas aleatórias", message: `Quantidade de dezenas aleatórias para gerar (1 a ${u.length}).`, input1: { value: String(S.k), numeric: true } });
@@ -551,10 +567,17 @@
         let pool = S.marcadas.slice();
         let modo = S.modo, qcPedido = S.qc;
         const doVolante = () => universo().filter((t) => !fixas.includes(t));
+        let pesos = null;
         if (opts.rapido) {
             modo = "aleatorio";
             qcPedido = opts.qc;
             if (opts.origem === "volante") pool = doVolante();
+            if (opts.origem === "quentes" || opts.origem === "frias") {
+                // 🎲 + histórico: sorteio no volante inteiro, com mais chance para as dezenas quentes (ou frias).
+                pesos = await RESULTADOS?.pesos(opts.origem);
+                if (!pesos) return alerta("Não há resultados carregados para este jogo. Abra a aba 📈 Resultados e toque em ⟳ Atualizar.");
+                pool = doVolante();
+            }
         } else if (!pool.length && !fixas.length) {
             // Facilita: sem dezenas marcadas, oferece a "surpresinha" no volante inteiro.
             const ok = await ask({
@@ -596,7 +619,7 @@
                 if (!ok) return;
                 qc = Number(totalComb);
             }
-            if (totalComb <= BigInt(MAX_ENUMERAR)) {
+            if (totalComb <= BigInt(MAX_ENUMERAR) && !pesos) {
                 // Poucas combinações: lista todas e sorteia entre elas (nunca repete).
                 let todas = [];
                 for (const c of combinacoes(pool, precisa)) {
@@ -611,7 +634,7 @@
                 const vistos = new Set();
                 const limiteTentativas = qc * 60 + 20000;
                 for (let tent = 0; tent < limiteTentativas && cartoes.length < qc; tent++) {
-                    const cartao = montar(amostra(pool, precisa));
+                    const cartao = montar(pesos ? amostraPonderada(pool, precisa, pesos) : amostra(pool, precisa));
                     const chave = cartao.join(";");
                     if (vistos.has(chave)) { repetidos++; continue; }
                     if (filtrar && !passa(cartao, F)) { rejeitados++; continue; }
@@ -639,7 +662,7 @@
         ui.editor.scrollTop = ui.editor.scrollHeight;
         const ms = Math.round(performance.now() - t0);
         const nCart = cartoes.length === 1 ? "1 cartão gerado" : `${P.fmtInt(cartoes.length)} cartões gerados`;
-        status(`${nCart} em ${ms} ms` +
+        status(`${nCart} em ${ms} ms` + (pesos ? ` · ponderado pelo histórico (${opts.origem === "frias" ? "frias" : "quentes"}: ${RESULTADOS.descricao()})` : "") +
             (repetidos ? ` · ${P.fmtInt(repetidos)} repetidos descartados` : "") +
             (rejeitados ? ` · ${P.fmtInt(rejeitados)} barrados pelos filtros` : "") + ".");
         toast(nCart);
@@ -944,6 +967,10 @@
         if (s1.length !== S.b) avisos.push(`Foram informadas ${s1.length} dezenas${dupla ? " no 1º sorteio" : ""}; o jogo sorteia ${S.b}.`);
         if (dupla && s2.length && s2.length !== S.b) avisos.push(`Foram informadas ${s2.length} dezenas no 2º sorteio; o jogo sorteia ${S.b}.`);
         if (avisos.length && !(await ask({ title: "Conferir", message: `${avisos.join("\n")}\n\nConferir assim mesmo?`, ok: "Conferir" }))) return;
+        aplicarConferencia(s1, s2);
+    };
+    /** Confere os cartões do editor com estas dezenas sorteadas (também usado pela aba Resultados). */
+    const aplicarConferencia = (s1, s2 = []) => {
         S.sorteio = s1; S.sorteio2 = s2; S.conferido = true;
         sorteioDestaque = new Set([...s1, ...s2]);
         $("lg-sorteada").hidden = false;
@@ -1144,10 +1171,12 @@
         document.querySelectorAll(".painel").forEach((p) => (p.hidden = p.dataset.painel !== aba));
         // Ferramentas do editor valem para Cartões e Conferência (como no Delphi).
         $("toolbar").classList.toggle("so-conferir", aba === "probabilidades" || aba === "frequencia");
+        $("toolbar").hidden = aba === "resultados";
         if (aba !== "cartoes") findbar.hidden = true;
         if (aba === "conferencia") renderConferencia();
         if (aba === "probabilidades") renderProbabilidades();
         if (aba === "frequencia") renderFrequencia();
+        if (aba === "resultados") RESULTADOS?.render();
         save();
     };
     document.querySelectorAll(".aba").forEach((b) => b.addEventListener("click", () => mostrarAba(b.dataset.aba)));
@@ -1177,6 +1206,19 @@
     };
     window.addEventListener("pagehide", salvarJa);
     document.addEventListener("visibilitychange", () => { if (document.hidden) salvarJa(); });
+
+    // ---------- Aba Resultados (histórico de concursos, em resultados.js) ----------
+    const RESULTADOS = window.SSENA_RESULTADOS?.({
+        S, JOGO, R, P, $, fmt, universo, cmpTok, escapeHtml, ask, alerta, toast, status, save,
+        marcarNoVolante, lerCartoes, baixar, copiar, mostrarAba, aplicarConferencia, faixas, dataHora,
+        gerar, aleatorio, amostraPonderada,
+    }) || null;
+    if (!RESULTADOS) {
+        document.querySelector('.aba[data-aba="resultados"]')?.remove();
+        $("sorte-origem").querySelectorAll(".so-hist").forEach((o) => o.remove());
+        if (S.sorteOrigem === "quentes" || S.sorteOrigem === "frias") S.sorteOrigem = "volante";
+    }
+    if (S.aba === "resultados" && !RESULTADOS) S.aba = "cartoes";
 
     // ---------- Início ----------
     normalizar();

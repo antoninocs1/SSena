@@ -6,6 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "versao": "node scripts/bump-version.js",
-    "icones": "python scripts/gen-icons.py"
+    "icones": "python scripts/gen-icons.py",
+    "importar": "python scripts/importar-resultados.py",
+    "resultados": "node scripts/resultados.mjs"
   }
 }

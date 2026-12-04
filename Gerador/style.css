@@ -312,6 +312,58 @@ textarea {
 .hc b { font-size: 12px; }
 .hc small { font-size: 10px; opacity: .85; }
 
+/* ---------- Resultados (histórico dos concursos) ---------- */
+.aba-res { color: var(--jogo); font-weight: 600; }
+.resultados { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.resultados h3 { margin: 0; font-size: 16px; }
+.resultados p { margin: 4px 0; }
+.res-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.res-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.res-acoes .btn[disabled] { opacity: .5; cursor: progress; }
+.res-prog:empty { display: none; }
+.res-prog { font-size: 12px; color: var(--jogo); font-weight: 600; }
+.res-ultimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-hover); }
+.res-ultimo small { display: block; color: var(--text-dim); margin-bottom: 6px; }
+.res-periodo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 8px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.res-periodo .campo { min-width: 90px; }
+.res-n { flex: 1 1 220px; font-size: 13px; color: var(--text-dim); }
+.res-sug { border: 2px solid var(--jogo); border-radius: var(--radius); padding: 12px; background: color-mix(in srgb, var(--jogo) 7%, var(--bg-elev)); }
+.res-sug-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; }
+.res-sug h4 { margin: 0 0 2px; font-size: 16px; }
+.res-sug-ctrl { display: flex; flex-wrap: wrap; gap: 8px; }
+.res-sug-ctrl .campo { min-width: 120px; }
+.res-sug-bolas { margin: 10px 0; }
+.res-sug .marcar-bar { margin: 0; }
+.marcar-bar .res-sug-mais { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.bola.cheia { background: var(--jogo); border-color: var(--jogo); color: #fff; }
+.bola.mini { min-width: 26px; height: 24px; font-size: 12px; display: inline-grid; }
+.res-tit { margin: 10px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--text-dim); }
+.res-grid { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 12px 20px; align-items: start; }
+.hc.sug { outline: 2px solid var(--text); outline-offset: -2px; }
+.res-ordem { margin-bottom: 4px; }
+.res-scroll { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+.res-scroll .tabela { margin: 0; }
+.res-scroll thead th { position: sticky; top: 0; z-index: 1; }
+.tabela tr.sug td:nth-child(2) { font-weight: 700; }
+.tabela td.z { white-space: nowrap; }
+.zbar { display: inline-block; vertical-align: middle; width: 56px; height: 8px; border-radius: 4px; background: var(--bg-hover); position: relative; overflow: hidden; }
+.zbar i { position: absolute; top: 0; bottom: 0; width: calc(var(--w) / 2); }
+.zbar.pos i { left: 50%; background: var(--ok, #16a34a); }
+.zbar.neg i { right: 50%; background: var(--marca, #dc2626); }
+.zbar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--text-dim); }
+.zval { margin-left: 6px; font-size: 12px; color: var(--text-dim); }
+.res-mat li { font-size: 13px; }
+.res-aviso { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-hover); font-size: 12px; color: var(--text-dim); }
+.res-concursos .bolas { gap: 3px; }
+.res-concursos .bola { min-width: 26px; height: 24px; font-size: 12px; }
+.res-faixas { max-width: 520px; }
+.res-fonte { margin-top: 6px; }
+.res-como { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; background: var(--bg-elev); font-size: 13px; }
+.res-como summary { cursor: pointer; font-weight: 600; }
+.res-como ol { margin: 8px 0 2px; padding-left: 20px; display: grid; gap: 4px; line-height: 1.45; }
+.res-como a, .res-fonte a { color: var(--jogo); word-break: break-all; }
+.resultados > .btn { justify-self: start; }
+
 /* ---------- Barra de status ---------- */
 .status {
     position: sticky; bottom: 0; margin: 0 -14px; padding: 5px 14px; display: flex; gap: 12px; align-items: center;
@@ -352,6 +404,8 @@ textarea {
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 760px) {
+    .res-grid { grid-template-columns: minmax(0, 1fr); }
+    .res-concursos td:nth-child(2) { white-space: nowrap; font-size: 12px; }
     .app { padding: 10px 10px 0; }
     .top { grid-template-columns: 1fr; }
     .volante { max-width: min(100%, calc(var(--cols) * 56px)); }

@@ -290,6 +290,7 @@
                         <a href="#tutorial" data-ir="tut-pg">10. Progressão geométrica (PG) e jogos repetidos</a>
                         <a href="#tutorial" data-ir="tut-esperanca">11. Valor esperado, pares e soma</a>
                         <a href="#tutorial" data-ir="tut-algoritmos">12. Algoritmos usados no aplicativo</a>
+                        <a href="#tutorial" data-ir="tut-estatistica">13. Estatística dos resultados (histórico)</a>
                         <a href="#tutorial" data-ir="tut-exercicios">Exercícios resolvidos</a>
                     </nav>
 
@@ -490,7 +491,26 @@
                             <li><strong>Enumerar e sortear:</strong> quando C(n, k) ≤ 200.000, todas as combinações são listadas e o SSena sorteia entre elas — assim nunca falta cartão nem há repetição.</li>
                             <li><strong>Aritmética exata com BigInt:</strong> C(n, p) é calculado pela forma multiplicativa r = r·(n − p + i)/i, sempre inteira a cada passo, sem perder precisão.</li>
                             <li><strong>Conferência:</strong> para cada cartão conta-se a interseção com as dezenas sorteadas (|cartão ∩ sorteio|) e monta-se o histograma de acertos — o mesmo relatório “Encontrado N cartões com X dezena(s)” do Delphi.</li>
+                            <li><strong>Sorteio ponderado (roleta):</strong> no modo “ponderado pelo histórico”, cada dezena recebe um peso wᵢ; sorteia-se um número r entre 0 e Σw e escolhe-se a dezena em cuja faixa acumulada r cai; ela sai da lista e repete-se até completar o cartão (sem reposição).</li>
+                            <li><strong>Conferência no histórico com bits:</strong> cada cartão e cada concurso viram um conjunto de bits (uma palavra de 32 bits para cada 32 dezenas); os acertos são a contagem de bits 1 de (cartão AND concurso). Assim milhares de cartões são conferidos em milhares de concursos em instantes.</li>
+                            <li><strong>Leitura da planilha .xlsx:</strong> o arquivo do “Download de resultados” da CAIXA é um ZIP com XML; o SSena lê o índice do ZIP, descompacta com <code>DecompressionStream</code> do navegador e lê as linhas da planilha — sem nenhuma biblioteca.</li>
                         </ul>
+                    </article>
+
+                    <!-- 13 -->
+                    <article class="tut" id="tut-estatistica">
+                        <h3>13. Estatística dos resultados (histórico)</h3>
+                        <h4>Conceito</h4>
+                        <p>Com os resultados de <em>n</em> concursos, conta-se quantas vezes cada dezena saiu (a <strong>frequência fᵢ</strong>) — como a planilha “Dezenas que mais saíram”. A estatística diz se essas diferenças são normais para um sorteio justo.</p>
+                        <h4>Desenvolvimento teórico</h4>
+                        <p>Num concurso, uma dezena é sorteada com probabilidade <strong>p = b/a</strong> (Mega-Sena: 6/60 = 0,1). Em <em>n</em> concursos independentes, a frequência segue a <strong>distribuição binomial</strong>: média (valor esperado) E = n·p e desvio padrão σ = √(n·p·(1−p)). Pela aproximação normal, cerca de 95% das dezenas ficam entre E − 2σ e E + 2σ. O <strong>escore z</strong> = (f − E)/σ mede quantos desvios padrão a dezena está acima ou abaixo do esperado.</p>
+                        <p>Para olhar todas as dezenas juntas usa-se o <strong>teste qui-quadrado</strong>. Como as b dezenas de um concurso saem sem reposição, as frequências são levemente dependentes (a soma é sempre n·b); a forma corrigida é χ² = (a−1)/(a·n·p·(1−p)) · Σ(fᵢ − E)², com a − 1 graus de liberdade. Se χ² fica perto de a − 1, as diferenças são do tamanho que o acaso produz; o <strong>valor-p</strong> é a chance de um sorteio justo dar um χ² tão grande ou maior.</p>
+                        <p>O <strong>atraso</strong> (concursos sem sair) segue a <strong>distribuição geométrica</strong>: P(atraso ≥ t) = (1 − p)ᵗ, uma <strong>progressão geométrica</strong> de razão (1 − p). O atraso médio entre duas saídas é 1/p. Como a razão é sempre a mesma, uma dezena atrasada não fica “devendo”: o sorteio não tem memória.</p>
+                        <div class="tut-formula">E = n·p &nbsp;|&nbsp; σ = √(n·p·(1−p)) &nbsp;|&nbsp; z = (f − E)/σ &nbsp;|&nbsp; χ² = (a−1)/(a·n·p·(1−p)) · Σ(fᵢ − E)² &nbsp;|&nbsp; P(atraso ≥ t) = (1 − p)ᵗ</div>
+                        <h4>Exemplo</h4>
+                        <p>Lotofácil, 3.845 concursos: p = 15/25 = 0,6, E = 2.307 e σ ≈ 30,4. A dezena 20 saiu 2.395 vezes (z ≈ +2,9) e a 16, 2.201 (z ≈ −3,5); χ² ≈ 56 com 24 graus de liberdade (valor-p &lt; 0,001). Na Quina (7.177 concursos) o χ² ≈ 101 com 79 graus de liberdade fica no limite do acaso (valor-p ≈ 0,05).</p>
+                        <h4>No SSena</h4>
+                        <p>Na aba <strong>📈 Resultados</strong> de cada jogo: frequência, %, desvio em σ, atraso e maior atraso de cada dezena no período escolhido (por ano ou últimos concursos); o teste qui-quadrado; a soma média (soma da PA) e os pares comparados com o esperado; as <strong>Dezenas para jogar</strong> (quentes, frias, atrasadas, equilibrado ou 🎲 aleatório ponderado), que vão para o volante com <strong>✔ Marcar</strong>; e o painel 🎲 <em>Números aleatórios</em> com a opção <strong>Ponderado pelo histórico</strong>, em que o peso de cada dezena é 2<sup>z</sup> (cada desvio padrão acima da média dobra a chance). Lembre: escolher pelo histórico muda <em>quais</em> dezenas você joga, não a probabilidade de ganhar — cada cartão continua com chance 1/C(a, b).</p>
                     </article>
 
                     <!-- Exercícios -->

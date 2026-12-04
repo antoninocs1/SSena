@@ -10,6 +10,9 @@
 //   porSemana    concursos por semana (para as contas de "jogar várias vezes")
 //   sorteios     quantos sorteios por concurso (Dupla-Sena = 2)
 //   faixa        imagem com o nome do jogo (as faixas do SSena em Delphi), opcional
+//   historico    resultados oficiais (aba Resultados): arquivo = CSV em dados/ com todos os concursos,
+//                api = nome do jogo na API de resultados da CAIXA (para buscar os concursos novos)
+//                pagina = página do jogo no site da CAIXA, onde fica o "Download de resultados" (planilha .xlsx)
 //   livre        true = Personalizado: faixa, sorteadas e letras A–J configuráveis (como o "Custom" do SSena em Delphi)
 //
 // As regras seguem as loterias da CAIXA na data desta versão; confira sempre as regras oficiais.
@@ -21,6 +24,7 @@ window.SSENA_JOGOS = [
         faixa: "assets/jogos/mega-sena.png",
         color: "#209869",
         description: "Marque de 6 a 20 dezenas entre 01 e 60. São sorteadas 6 dezenas; ganha quem acerta 4, 5 ou 6.",
+        historico: { arquivo: "dados/mega-sena.csv", api: "megasena", pagina: "https://loterias.caixa.gov.br/Paginas/Mega-Sena.aspx" },
         regras: { porSemana: 3, de: 1, ate: 60, sorteadas: 6, apostaMin: 6, apostaMax: 20, padrao: 6, colunas: 10,
             faixas: [[6, "Sena"], [5, "Quina"], [4, "Quadra"]] },
     },
@@ -31,6 +35,7 @@ window.SSENA_JOGOS = [
         faixa: "assets/jogos/quina.png",
         color: "#6d5bd0",
         description: "Marque de 5 a 15 dezenas entre 01 e 80. São sorteadas 5 dezenas; ganha quem acerta de 2 a 5.",
+        historico: { arquivo: "dados/quina.csv", api: "quina", pagina: "https://loterias.caixa.gov.br/Paginas/Quina.aspx" },
         regras: { porSemana: 6, de: 1, ate: 80, sorteadas: 5, apostaMin: 5, apostaMax: 15, padrao: 5, colunas: 10,
             faixas: [[5, "Quina"], [4, "Quadra"], [3, "Terno"], [2, "Duque"]] },
     },
@@ -51,6 +56,7 @@ window.SSENA_JOGOS = [
         faixa: "assets/jogos/lotofacil.png",
         color: "#a3299b",
         description: "Marque de 15 a 20 dezenas entre 01 e 25. São sorteadas 15 dezenas; ganha quem acerta de 11 a 15.",
+        historico: { arquivo: "dados/lotofacil.csv", api: "lotofacil", pagina: "https://loterias.caixa.gov.br/Paginas/Lotofacil.aspx" },
         regras: { porSemana: 6, de: 1, ate: 25, sorteadas: 15, apostaMin: 15, apostaMax: 20, padrao: 15, colunas: 5,
             faixas: [[15, "15 pontos"], [14, "14 pontos"], [13, "13 pontos"], [12, "12 pontos"], [11, "11 pontos"]] },
     },
@@ -61,6 +67,7 @@ window.SSENA_JOGOS = [
         faixa: "assets/jogos/lotomania.png",
         color: "#f78100",
         description: "Marque 50 dezenas entre 00 e 99. São sorteadas 20 dezenas; ganha quem acerta 15 a 20 — ou nenhuma!",
+        historico: { api: "lotomania" },
         regras: { porSemana: 3, de: 0, ate: 99, sorteadas: 20, apostaMin: 50, apostaMax: 50, padrao: 50, colunas: 10,
             faixas: [[20, "20 pontos"], [19, "19 pontos"], [18, "18 pontos"], [17, "17 pontos"], [16, "16 pontos"], [15, "15 pontos"], [0, "0 pontos"]] },
     },
@@ -70,6 +77,7 @@ window.SSENA_JOGOS = [
         icon: "trevo-timemania",
         color: "#22a34a",
         description: "Marque 10 dezenas entre 01 e 80. São sorteadas 7 dezenas; ganha quem acerta de 3 a 7 (o Time do Coração é escolhido no volante oficial).",
+        historico: { api: "timemania" },
         regras: { porSemana: 3, de: 1, ate: 80, sorteadas: 7, apostaMin: 10, apostaMax: 10, padrao: 10, colunas: 10,
             faixas: [[7, "7 acertos"], [6, "6 acertos"], [5, "5 acertos"], [4, "4 acertos"], [3, "3 acertos"]] },
     },
@@ -79,6 +87,7 @@ window.SSENA_JOGOS = [
         icon: "trevo-dia-de-sorte",
         color: "#cb852b",
         description: "Marque de 7 a 15 dezenas entre 01 e 31. São sorteadas 7 dezenas; ganha quem acerta de 4 a 7 (o Mês de Sorte é escolhido no volante oficial).",
+        historico: { api: "diadesorte" },
         regras: { porSemana: 3, de: 1, ate: 31, sorteadas: 7, apostaMin: 7, apostaMax: 15, padrao: 7, colunas: 7,
             faixas: [[7, "7 acertos"], [6, "6 acertos"], [5, "5 acertos"], [4, "4 acertos"]] },
     },
