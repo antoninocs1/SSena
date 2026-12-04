@@ -139,7 +139,8 @@
             <dl class="rules">${regras}</dl>
             <h3>Como usar</h3>
             <ol class="howto">
-                <li>Marque as dezenas no volante (toque de novo para desmarcar; arraste para marcar várias).</li>
+                <li>Com pressa? Use <strong>🎲 Números aleatórios</strong>: o jogo sai pronto em um clique.</li>
+                <li>Ou marque as dezenas no volante (toque de novo para desmarcar; arraste para marcar várias).</li>
                 <li>Opcional: use <strong>📌 Fixar</strong> para dezenas que devem estar em todos os cartões.</li>
                 <li>Escolha quantas dezenas por cartão e quantos cartões, e toque em <strong>Gerar cartões</strong>.</li>
                 <li>Depois do sorteio, use <strong>Conferir</strong> e digite as dezenas sorteadas.</li>

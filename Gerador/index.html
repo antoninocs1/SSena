@@ -32,6 +32,41 @@
             <div class="chips" id="chips" aria-live="polite"></div>
         </header>
 
+        <!-- Guia: o que fazer agora (toque num passo para ir até ele) -->
+        <ol class="passos" id="passos" aria-label="Passo a passo">
+            <li data-passo="1" title="Toque nas dezenas do volante (ou use 🎲 Números aleatórios)"><b>1</b> Marque as dezenas</li>
+            <li data-passo="2" title="Escolha quantas dezenas por cartão e quantos cartões"><b>2</b> Ajuste a configuração</li>
+            <li data-passo="3" title="Gere os cartões com as dezenas marcadas"><b>3</b> Gere os cartões</li>
+            <li data-passo="4" title="Digite as dezenas sorteadas e veja os acertos"><b>4</b> Confira o sorteio</li>
+        </ol>
+
+        <!-- Destaque: geração de números aleatórios em um clique (Surpresinha) -->
+        <section class="card sorte-card" id="sorte-card" aria-labelledby="sorte-titulo">
+            <div class="sorte-head">
+                <div class="sorte-txt">
+                    <h2 id="sorte-titulo">🎲 Números aleatórios</h2>
+                    <p>Jogo pronto em um clique, sem precisar marcar nada. Sorteio com o gerador criptográfico do navegador: todas as dezenas têm a mesma chance.</p>
+                </div>
+                <div class="sorte-ctrl">
+                    <label class="campo"><span>Cartões</span>
+                        <select id="sorte-qtd">
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option>
+                            <option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100">100</option>
+                        </select>
+                    </label>
+                    <label class="campo"><span>Dezenas</span><select id="sorte-k"></select></label>
+                    <label class="campo"><span>Sortear entre</span>
+                        <select id="sorte-origem">
+                            <option value="volante">Todo o volante</option>
+                            <option value="marcadas">Só as dezenas marcadas</option>
+                        </select>
+                    </label>
+                    <button type="button" class="btn primary sorte-btn" id="btn-sorte" title="Gera cartões com dezenas aleatórias (Surpresinha)">🎲 Gerar números</button>
+                </div>
+            </div>
+            <div class="sorte-res" id="sorte-res" aria-live="polite"></div>
+        </section>
+
         <section class="top">
             <!-- Volante (a matriz de dezenas do SSena em Delphi) -->
             <div class="card volante-card">

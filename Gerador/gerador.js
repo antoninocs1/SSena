@@ -29,7 +29,7 @@
         k: R.padrao, b: R.sorteadas, de: R.de, ate: R.ate, qc: 5,
         letras: false, cabecalho: true, numerar: true, substituir: false, modo: "aleatorio",
         filtros: { parmin: "", parmax: "", somamin: "", somamax: "", seqmax: "" },
-        marcadas: [], fixas: [], editor: "", sorteio: [], sorteio2: [], conferido: false, aba: "cartoes",
+        marcadas: [], fixas: [], editor: "", sorteio: [], sorteio2: [], conferido: false, aba: "cartoes", sorteQtd: 1, sorteOrigem: "volante",
     });
     const load = () => {
         try {
@@ -296,7 +296,7 @@
 
         const erros = [];
         if (f > k) erros.push(`Há ${f} dezenas fixas, mais que as ${k} de cada cartão.`);
-        else if (n + f < k) erros.push(`Marque pelo menos ${k} dezenas (faltam ${k - n - f}).`);
+        else if (n + f < k) erros.push(`Marque pelo menos ${k} dezenas (faltam ${k - n - f}) — ou use 🎲 Números aleatórios.`);
         ui.resumo.innerHTML = `
             <div><span>Nº de combinações possíveis C(a, k)</span><strong title="${P.fmtInt(P.binom(a, k))}">${P.fmtShort(P.binom(a, k))}</strong></div>
             <div><span>Probabilidade (x) de ${escapeHtml(nomeTop.toLowerCase())}</span><strong>${P.fmtPct(pTop)}</strong></div>
@@ -306,6 +306,7 @@
 
         $("k-max").textContent = LIVRE ? `máx. ${limites().kMax}` : R.apostaMin === R.apostaMax ? "(fixo)" : `${R.apostaMin} a ${R.apostaMax}`;
         if (S.aba === "probabilidades") renderProbabilidades();
+        renderPassos();
     };
 
     // ---------- Configuração ----------
@@ -321,6 +322,7 @@
         Object.entries(ui.f).forEach(([key, el]) => (el.value = S.filtros[key]));
         ui.qc.closest(".campo").classList.toggle("off", S.modo === "todas");
         renderFiltrosResumo();
+        syncSorte();
     };
 
     const mudouConfig = (rerenderVolante = false) => {
@@ -403,11 +405,27 @@
         if (validas.length) confirmarMarcar(validas, "Inserir dezenas");
     });
 
+    /**
+     * Inteiro aleatório em [0, n) com o gerador criptográfico do navegador (crypto.getRandomValues),
+     * sem viés: descarta os valores do fim da faixa que não completam um múltiplo de n.
+     */
+    const rndBuf = new Uint32Array(1024);
+    let rndPos = rndBuf.length;
+    const aleatorio = (n) => {
+        if (!window.crypto?.getRandomValues) return Math.floor(Math.random() * n);
+        const limite = Math.floor(0x100000000 / n) * n;
+        for (;;) {
+            if (rndPos >= rndBuf.length) { crypto.getRandomValues(rndBuf); rndPos = 0; }
+            const v = rndBuf[rndPos++];
+            if (v < limite) return v % n;
+        }
+    };
+
     /** Sorteia "qtd" dezenas distintas de uma lista (embaralhamento de Fisher–Yates parcial). */
     const amostra = (lista, qtd) => {
         const arr = lista.slice();
         for (let i = 0; i < qtd; i++) {
-            const j = i + Math.floor(Math.random() * (arr.length - i));
+            const j = i + aleatorio(arr.length - i);
             [arr[i], arr[j]] = [arr[j], arr[i]];
         }
         return arr.slice(0, qtd);
@@ -518,9 +536,32 @@
 
     const dataHora = () => new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
-    const gerar = async () => {
+    /**
+     * Gera os cartões e acrescenta no editor.
+     * opts.rapido = painel "🎲 Números aleatórios": sempre aleatório, com opts.qc cartões,
+     * sorteando no volante inteiro (opts.origem = "volante") ou só nas dezenas marcadas.
+     */
+    const gerar = async (opts = {}) => {
         normalizar();
-        const k = S.k, fixas = S.fixas.slice(), pool = S.marcadas.slice();
+        const k = S.k, fixas = S.fixas.slice();
+        let pool = S.marcadas.slice();
+        let modo = S.modo, qcPedido = S.qc;
+        const doVolante = () => universo().filter((t) => !fixas.includes(t));
+        if (opts.rapido) {
+            modo = "aleatorio";
+            qcPedido = opts.qc;
+            if (opts.origem === "volante") pool = doVolante();
+        } else if (!pool.length && !fixas.length) {
+            // Facilita: sem dezenas marcadas, oferece a "surpresinha" no volante inteiro.
+            const ok = await ask({
+                title: "Gerar cartões",
+                message: `Nenhuma dezena marcada.\n\nSortear ${P.fmtInt(S.qc)} cartão(ões) de ${k} dezenas usando todo o volante (${total()} dezenas)?`,
+                ok: "🎲 Sortear",
+            });
+            if (!ok) return;
+            pool = doVolante();
+            modo = "aleatorio";
+        }
         const precisa = k - fixas.length;
         if (!pool.length && !fixas.length) return alerta("Marque as dezenas no volante antes de gerar os cartões.");
         if (precisa < 0) return alerta(`Há ${fixas.length} dezenas fixas, mais que as ${k} dezenas de cada cartão.`);
@@ -534,7 +575,7 @@
         let repetidos = 0, rejeitados = 0;
         const t0 = performance.now();
 
-        if (S.modo === "todas") {
+        if (modo === "todas") {
             if (totalComb > BigInt(MAX_CARTOES) * (filtrar ? 20n : 1n)) {
                 return alerta(`São ${P.fmtInt(totalComb)} combinações — o limite é ${P.fmtInt(MAX_CARTOES)} cartões por vez. Marque menos dezenas, fixe algumas ou use o modo aleatório.`);
             }
@@ -545,7 +586,7 @@
                 if (cartoes.length > MAX_CARTOES) return alerta(`Mesmo com os filtros passam de ${P.fmtInt(MAX_CARTOES)} cartões. Ajuste os filtros ou marque menos dezenas.`);
             }
         } else {
-            let qc = S.qc;
+            let qc = qcPedido;
             if (!filtrar && BigInt(qc) > totalComb) {
                 const ok = await ask({ title: "Gerar cartões", message: `Com ${pool.length} dezenas${fixas.length ? ` (+${fixas.length} fixas)` : ""} só existem ${P.fmtInt(totalComb)} cartões diferentes de ${k} dezenas — C(${pool.length}, ${precisa}).\n\nGerar todos os ${P.fmtInt(totalComb)}?`, ok: "Gerar" });
                 if (!ok) return;
@@ -597,8 +638,75 @@
             (repetidos ? ` · ${P.fmtInt(repetidos)} repetidos descartados` : "") +
             (rejeitados ? ` · ${P.fmtInt(rejeitados)} barrados pelos filtros` : "") + ".");
         toast(`${P.fmtInt(cartoes.length)} cartões gerados`);
+        mostrarSorteados(cartoes, opts.rapido);
     };
-    $("btn-gerar").addEventListener("click", gerar);
+    $("btn-gerar").addEventListener("click", () => gerar());
+
+    // ---------- Painel "🎲 Números aleatórios" (Surpresinha) ----------
+    const sorte = { qtd: $("sorte-qtd"), k: $("sorte-k"), origem: $("sorte-origem"), res: $("sorte-res") };
+    const syncSorte = () => {
+        const L = limites();
+        const opcoes = [];
+        for (let k = L.kMin; k <= Math.min(L.kMax, L.kMin + 40); k++) opcoes.push(k);
+        sorte.k.innerHTML = opcoes.map((k) => `<option value="${k}"${k === S.k ? " selected" : ""}>${k}</option>`).join("");
+        sorte.k.disabled = opcoes.length === 1;
+        sorte.qtd.value = String(S.sorteQtd || 1);
+        if (sorte.qtd.selectedIndex < 0) sorte.qtd.value = "1";
+        sorte.origem.value = S.sorteOrigem || "volante";
+    };
+    sorte.k.addEventListener("change", () => { S.k = Number(sorte.k.value); mudouConfig(); });
+    sorte.qtd.addEventListener("change", () => { S.sorteQtd = Number(sorte.qtd.value); save(); });
+    sorte.origem.addEventListener("change", () => { S.sorteOrigem = sorte.origem.value; save(); });
+    $("btn-sorte").addEventListener("click", () => {
+        if (sorte.origem.value === "marcadas" && !S.marcadas.length && !S.fixas.length) {
+            return alerta("Não há dezenas marcadas. Escolha “Todo o volante” ou marque as dezenas primeiro.");
+        }
+        gerar({ rapido: true, qc: Number(sorte.qtd.value) || 1, origem: sorte.origem.value });
+    });
+
+    /** Mostra em destaque os cartões que acabaram de ser gerados. */
+    const MOSTRAR = 30;
+    const mostrarSorteados = (cartoes, rapido) => {
+        const fix = new Set(S.fixas);
+        const lista = cartoes.slice(0, MOSTRAR).map((c, i) => `
+            <li style="--i:${Math.min(i, 12)}"><span class="n">${i + 1}</span>${c.map((t) => `<span class="num${fix.has(t) ? " fixa" : ""}">${t}</span>`).join("")}</li>`).join("");
+        sorte.res.innerHTML = `
+            <ol class="sorteados">${lista}</ol>
+            <div class="sorte-acoes">
+                <span>${cartoes.length > MOSTRAR ? `Mostrando ${MOSTRAR} de ${P.fmtInt(cartoes.length)} cartões. ` : ""}Também estão na aba <strong>Cartões</strong>.</span>
+                <button type="button" class="btn" id="sorte-copiar">📋 Copiar</button>
+                <button type="button" class="btn" id="sorte-compartilhar">📤 Compartilhar</button>
+                ${rapido ? `<button type="button" class="btn" id="sorte-denovo">🎲 Gerar de novo</button>` : ""}
+            </div>`;
+        const texto = cartoes.map((c) => c.join(" - ")).join("\n");
+        $("sorte-copiar").addEventListener("click", async () => toast((await copiar(texto)) ? "Copiado!" : "Não foi possível copiar."));
+        $("sorte-compartilhar").addEventListener("click", async () => {
+            const t = `SSena — ${JOGO.title}\n${texto}`;
+            if (navigator.share) { try { await navigator.share({ title: `SSena — ${JOGO.title}`, text: t }); } catch { /* cancelado */ } }
+            else window.open(`https://wa.me/?text=${encodeURIComponent(t.slice(0, 6000))}`, "_blank", "noopener");
+        });
+        $("sorte-denovo")?.addEventListener("click", () => $("btn-sorte").click());
+        $("sorte-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    // ---------- Guia de passos ----------
+    const renderPassos = () => {
+        const marcadas = S.marcadas.length + S.fixas.length;
+        const temCartoes = /\d/.test(ui.editor.value);
+        const passo = S.conferido && temCartoes ? 5 : temCartoes ? 4 : marcadas >= S.k ? 3 : marcadas ? 2 : 1;
+        document.querySelectorAll("#passos li").forEach((li) => {
+            const n = Number(li.dataset.passo);
+            li.classList.toggle("feito", n < passo);
+            li.classList.toggle("atual", n === passo);
+        });
+    };
+    document.querySelectorAll("#passos li").forEach((li) => li.addEventListener("click", () => {
+        const n = Number(li.dataset.passo);
+        if (n === 1) ui.volante.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (n === 2) { document.querySelector(".config-card").scrollIntoView({ behavior: "smooth", block: "center" }); ui.k.focus({ preventScroll: true }); }
+        if (n === 3) { $("btn-gerar").scrollIntoView({ behavior: "smooth", block: "center" }); $("btn-gerar").focus({ preventScroll: true }); }
+        if (n === 4) conferir();
+    }));
 
     // ---------- Editor (aba Cartões) ----------
     /** Lê os cartões do editor (ignora cabeçalhos "===" e a numeração "12);"). */
@@ -615,6 +723,7 @@
     const atualizarContagem = () => {
         const n = lerCartoes().cartoes.length;
         $("n-cartoes").textContent = n ? P.fmtInt(n) : "";
+        renderPassos();
     };
     let editorTimer = 0;
     ui.editor.addEventListener("input", () => {

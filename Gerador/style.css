@@ -80,6 +80,50 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; border-left: 4px solid var(--
 
 .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); gap: 12px; align-items: start; }
 
+/* ---------- Guia de passos ---------- */
+.passos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; counter-reset: none; }
+.passos li {
+    flex: 1 1 150px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; cursor: pointer;
+    border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-elev); color: var(--text-dim); font-size: 13px;
+}
+.passos li b {
+    width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%;
+    border: 1px solid var(--border); font-size: 12px;
+}
+.passos li:hover { border-color: var(--jogo); }
+.passos li.feito { color: var(--text); }
+.passos li.feito b { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 0; }
+.passos li.feito b::after { content: "✓"; font-size: 12px; }
+.passos li.atual { color: var(--text); font-weight: 600; border-color: var(--jogo); box-shadow: inset 3px 0 0 var(--jogo); }
+.passos li.atual b { background: var(--jogo); border-color: var(--jogo); color: #fff; }
+
+/* ---------- Destaque: números aleatórios ---------- */
+.sorte-card {
+    border: 2px solid var(--jogo);
+    background: color-mix(in srgb, var(--jogo) 7%, var(--bg-elev));
+}
+.sorte-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; }
+.sorte-txt { flex: 1 1 260px; }
+.sorte-txt h2 { margin: 0 0 2px; font-size: 17px; }
+.sorte-txt p { margin: 0; font-size: 12px; color: var(--text-dim); }
+.sorte-ctrl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.sorte-ctrl .campo { min-width: 80px; }
+.sorte-ctrl .campo select { min-height: 38px; }
+.sorte-btn { min-height: 38px; padding: 0 18px; font-size: 15px; }
+.sorte-res:empty { display: none; }
+.sorte-res { margin-top: 12px; }
+.sorteados { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; max-height: 300px; overflow: auto; }
+.sorteados li { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; animation: surgir .25s ease both; animation-delay: calc(var(--i) * 40ms); }
+.sorteados .n { width: 26px; text-align: right; color: var(--text-dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sorteados .num {
+    min-width: 34px; height: 34px; padding: 0 4px; display: grid; place-items: center; border-radius: 6px;
+    background: var(--jogo); color: #fff; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.sorteados .num.fixa { background: var(--fixa); color: #1a1300; }
+@keyframes surgir { from { opacity: 0; transform: translateY(4px); } }
+.sorte-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+.sorte-acoes span { flex: 1 1 200px; }
+
 /* ---------- Botões ---------- */
 .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -298,6 +342,10 @@ textarea {
     .tb { font-size: 16px; padding: 4px 7px; }
     .status { margin: 0 -10px; padding: 5px 10px; }
     .status-ticker { display: none; }
+    .passos li { flex-basis: calc(50% - 3px); padding: 5px 8px; font-size: 12px; }
+    .sorte-ctrl { width: 100%; }
+    .sorte-ctrl .campo { flex: 1; }
+    .sorte-btn { width: 100%; }
     .tabela .passo { display: none; }
 }
 @media (max-width: 420px) {
@@ -306,7 +354,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .status-ticker span { animation: none; }
+    .status-ticker span, .sorteados li { animation: none; }
 }
 
 /* ---------- Impressão: só os cartões ---------- */
