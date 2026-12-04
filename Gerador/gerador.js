@@ -134,7 +134,7 @@
         img.hidden = false;
         $("jogo-titulo").classList.add("sr-only");
     }
-    ui.app.style.setProperty("--jogo", JOGO.color);
+    document.documentElement.style.setProperty("--jogo", JOGO.color);
     ui.app.classList.toggle("livre", LIVRE);
     $("status-ticker").textContent = `Programa SSena · Versão ${VERSAO} · Salvador-BA ·`;
 
@@ -166,6 +166,7 @@
         dlg.returnValue = "";
         dlg.addEventListener("close", onClose);
         $("dlg-cancel").onclick = () => dlg.close("");
+        $("dlg-x").onclick = () => dlg.close("");
         dlg.showModal();
         if (input1) { $("dlg-input1").focus(); $("dlg-input1").select(); }
     });
@@ -856,6 +857,7 @@
         const dzs = cartoes.reduce((s, c) => s + c.dz.length, 0);
         ask({
             title: "Estatísticas (Editor)",
+            ok: "Fechar",
             cancel: null,
             message: [
                 `Quantidade de caracteres (incluindo quebras de linha): ${P.fmtInt(t.length)}`,
