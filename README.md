@@ -13,8 +13,8 @@ feito com **JavaScript, HTML e CSS puros**, sem frameworks e sem instalação. �
 | --- | --- | --- | --- | --- |
 | Mega-Sena | 01–60 | 6 | 6 a 20 | 6, 5, 4 |
 | Quina | 01–80 | 5 | 5 a 15 | 5, 4, 3, 2 |
-| Dupla-Sena | 01–50 | 6 (2 sorteios) | 6 a 15 | 6, 5, 4, 3 |
 | Lotofácil | 01–25 | 15 | 15 a 20 | 15 a 11 |
+| Dupla-Sena | 01–50 | 6 (2 sorteios) | 6 a 15 | 6, 5, 4, 3 |
 | Lotomania | 00–99 | 20 | 50 | 20 a 15 e 0 |
 | Timemania | 01–80 | 7 | 10 | 7 a 3 |
 | Dia de Sorte | 01–31 | 7 | 7 a 15 | 7 a 4 |

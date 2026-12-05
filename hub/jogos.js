@@ -40,16 +40,6 @@ window.SSENA_JOGOS = [
             faixas: [[5, "Quina"], [4, "Quadra"], [3, "Terno"], [2, "Duque"]] },
     },
     {
-        id: "dupla-sena",
-        title: "Dupla-Sena",
-        icon: "trevo-dupla-sena",
-        faixa: "assets/jogos/dupla-sena.png",
-        color: "#c0283a",
-        description: "Marque de 6 a 15 dezenas entre 01 e 50. São dois sorteios de 6 dezenas por concurso; ganha quem acerta de 3 a 6 em qualquer um deles.",
-        regras: { porSemana: 3, de: 1, ate: 50, sorteadas: 6, apostaMin: 6, apostaMax: 15, padrao: 6, colunas: 10, sorteios: 2,
-            faixas: [[6, "Sena"], [5, "Quina"], [4, "Quadra"], [3, "Terno"]] },
-    },
-    {
         id: "lotofacil",
         title: "Lotofácil",
         icon: "trevo-lotofacil",
@@ -59,6 +49,16 @@ window.SSENA_JOGOS = [
         historico: { arquivo: "dados/lotofacil.csv", api: "lotofacil", pagina: "https://loterias.caixa.gov.br/Paginas/Lotofacil.aspx" },
         regras: { porSemana: 6, de: 1, ate: 25, sorteadas: 15, apostaMin: 15, apostaMax: 20, padrao: 15, colunas: 5,
             faixas: [[15, "15 pontos"], [14, "14 pontos"], [13, "13 pontos"], [12, "12 pontos"], [11, "11 pontos"]] },
+    },
+    {
+        id: "dupla-sena",
+        title: "Dupla-Sena",
+        icon: "trevo-dupla-sena",
+        faixa: "assets/jogos/dupla-sena.png",
+        color: "#c0283a",
+        description: "Marque de 6 a 15 dezenas entre 01 e 50. São dois sorteios de 6 dezenas por concurso; ganha quem acerta de 3 a 6 em qualquer um deles.",
+        regras: { porSemana: 3, de: 1, ate: 50, sorteadas: 6, apostaMin: 6, apostaMax: 15, padrao: 6, colunas: 10, sorteios: 2,
+            faixas: [[6, "Sena"], [5, "Quina"], [4, "Quadra"], [3, "Terno"]] },
     },
     {
         id: "lotomania",
@@ -103,6 +103,6 @@ window.SSENA_JOGOS = [
 
 // Grupos do menu e da tela inicial (na ordem em que aparecem).
 window.SSENA_GRUPOS = [
-    { id: "loterias", title: "Loterias", jogos: ["mega-sena", "quina", "dupla-sena", "lotofacil", "lotomania", "timemania", "dia-de-sorte"] },
+    { id: "loterias", title: "Loterias", jogos: ["mega-sena", "quina", "lotofacil", "dupla-sena", "lotomania", "timemania", "dia-de-sorte"] },
     { id: "livre", title: "Monte o seu jogo", jogos: ["personalizado"] },
 ];
