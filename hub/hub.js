@@ -145,6 +145,7 @@
                 <li>Toque em <strong>🎲 Gerar números</strong>: o jogo sai pronto.</li>
                 <li>Quer escolher? Marque as dezenas no volante — o sorteio passa a usar só as marcadas.</li>
                 ${game.historico ? `<li>Em <strong>📈 Resultados</strong>, veja as dezenas que mais saíram e leve-as para o volante com <strong>✔ Marcar</strong>.</li>` : ""}
+                ${game.historico?.arquivo ? `<li><strong>🍀 Mesclar</strong> (ao lado de “Dezenas escolhidas”): junta dezenas aleatórias com as que mais saíram e você escolhe as do seu jogo.</li>` : ""}
                 <li>Depois do sorteio, toque em <strong>🎯 Conferir</strong>.</li>
                 <li>Fixas, filtros, desdobramento, PA/PG e todos os cálculos: modo <strong>Completo</strong>, no alto da tela.</li>
             </ol>

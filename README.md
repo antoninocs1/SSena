@@ -58,6 +58,8 @@ Novidades:
 - **Dezenas para jogar**: quentes, frias, atrasadas, equilibrado ou 🎲 aleatório ponderado pelo histórico →
   **✔ Marcar no volante** ou **✨ Gerar cartões com elas**; no painel 🎲 Números aleatórios, a opção **Ponderado pelo histórico**
   (peso 2^z: cada desvio padrão acima da média dobra a chance da dezena)
+- **🍀 Mesclar** (Mega-Sena, Quina e Lotofácil): sorteia k dezenas, junta com as k que mais saíram no período e você
+  escolhe k entre elas (as que estão nas duas listas já vêm escolhidas) → **✔ Marcar no volante** ou **✨ Gerar o cartão**
 - Conferir os cartões em **todos os concursos do período** (quantas vezes cada faixa teria saído × o esperado) ou num concurso só (🎯)
 - **Calculadora**: probabilidade, fatorial, binomial e arranjo, triângulo de Pascal, PA, PG e jogos repetidos, com passo a passo
 - **Tutorial de Matemática**: princípio da contagem, fatorial, arranjo, combinação, Pascal e binômio de Newton,

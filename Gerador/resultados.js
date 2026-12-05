@@ -644,6 +644,14 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         }
     });
 
+    /** As q dezenas que mais saíram no período escolhido na aba (para o 🍀 Mesclar). */
+    const maisSorteadas = async (q) => {
+        await carregar();
+        const L = periodo();
+        if (!L.length) return null;
+        const lista = [...calcular(L).dz].sort(ORDENS.freq).slice(0, q).map((d) => d.t);
+        return { lista: lista.sort((x, y) => IDX.get(x) - IDX.get(y)), descricao: descricao() };
+    };
     const descricao = () => {
         const L = periodo();
         return L.length ? `${plural(L.length, "concurso", "concursos")}, ${L[0].data} a ${L.at(-1).data}` : "sem concursos";
@@ -655,5 +663,5 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         return L.length ? pesosDe(calcular(L), tipo) : null;
     };
 
-    return { render, pesos, descricao };
+    return { render, pesos, descricao, maisSorteadas };
 };

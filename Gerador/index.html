@@ -77,7 +77,10 @@
             <!-- Volante (a matriz de dezenas do SSena em Delphi) -->
             <div class="card volante-card">
                 <div class="card-head">
-                    <h2>Dezenas escolhidas</h2>
+                    <div class="card-head-tit">
+                        <h2>Dezenas escolhidas</h2>
+                        <button type="button" class="btn mini mix-btn" id="btn-mix" title="Mescla dezenas aleatórias com as que mais saíram no histórico e você escolhe as do seu jogo">🍀 Mesclar</button>
+                    </div>
                     <div class="seg avancado" role="radiogroup" aria-label="O que o toque faz no volante">
                         <button type="button" class="seg-btn on" data-modo="marcar" role="radio" aria-checked="true" title="Toque marca ou desmarca a dezena (arraste com o mouse para marcar várias)">✔ Marcar</button>
                         <button type="button" class="seg-btn" data-modo="fixar" role="radio" aria-checked="false" title="Toque fixa a dezena: ela entra em todos os cartões gerados">📌 Fixar</button>
@@ -215,6 +218,15 @@
 
     <!-- Impressão: só os cartões -->
     <pre class="print-only" id="print-area"></pre>
+
+    <!-- InfoBox "Mesclar": aleatórias + mais sorteadas do histórico; o usuário escolhe as do jogo -->
+    <dialog class="dlg mix-dlg" id="mix" aria-labelledby="mix-titulo">
+        <div class="mix-in">
+            <h3 id="mix-titulo">🍀 Mesclar: aleatórias + mais sorteadas</h3>
+            <button type="button" class="dlg-x" id="mix-x" title="Fechar" aria-label="Fechar">✕</button>
+            <div id="mix-corpo" class="mix-corpo"></div>
+        </div>
+    </dialog>
 
     <dialog class="dlg" id="dlg">
         <form method="dialog" id="dlg-form">

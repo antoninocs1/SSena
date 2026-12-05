@@ -77,6 +77,26 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; border-left: 4px solid var(--
 .card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; min-width: 0; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 .card-head h2 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); }
+.card-head-tit { display: flex; align-items: center; gap: 6px; }
+.btn.mix-btn { margin-left: 0; border-color: var(--jogo); color: var(--jogo); font-weight: 600; }
+
+/* ---------- InfoBox 🍀 Mesclar ---------- */
+.mix-dlg { width: min(580px, calc(100vw - 24px)); }
+.mix-in { position: relative; padding: 16px; display: grid; gap: 10px; }
+.mix-in h3 { margin: 0; padding-right: 36px; font-size: 16px; }
+.mix-corpo { display: grid; gap: 10px; }
+.mix-corpo p { margin: 0; }
+.mix-linha small { display: block; margin-bottom: 4px; font-size: 12px; color: var(--text-dim); }
+.mix-dlg .bola { border-color: var(--jogo); color: var(--jogo); background: transparent; position: relative; font: inherit; font-weight: 700; }
+.mix-dlg .bola.ambos::after { content: "★"; position: absolute; top: -7px; right: -5px; font-size: 10px; color: #eab308; }
+.mix-esc { padding: 10px; border: 1px dashed var(--jogo); border-radius: var(--radius); }
+.mix-dz { cursor: pointer; min-width: 36px; height: 36px; }
+.mix-dlg .bola.cheia { background: var(--jogo); color: #fff; }
+.mix-cont { font-size: 14px; }
+.mix-cont.ok { color: var(--ok); }
+.mix-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mix-acoes .btn.mini { margin-left: 0; }
+.mix-acoes .btn[disabled] { opacity: .45; cursor: not-allowed; animation: none; }
 
 .top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); gap: 12px; align-items: start; }
 
