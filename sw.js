@@ -15,6 +15,7 @@ const APP_FILES = [
     "hub/matematica.js",
     "assets/ssena.svg",
     "assets/dino.svg",
+    "assets/mathacs.svg",
     "assets/logo-pcf.png",
     "assets/icons/icon-192.png",
     "assets/icons/icon-512.png",
