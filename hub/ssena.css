@@ -41,9 +41,9 @@
 .about-quote {
     margin: 14px 0;
     padding: 12px 16px;
-    border-left: 4px solid var(--brand);
+    border: 1px solid var(--border);
     background: color-mix(in srgb, var(--brand) 8%, transparent);
-    border-radius: 0 10px 10px 0;
+    border-radius: 10px;
     font-style: italic;
 }
 
@@ -364,8 +364,8 @@
 .tut-formula {
     margin: 10px 0;
     padding: 10px 14px;
-    border-left: 4px solid var(--brand);
-    border-radius: 0 8px 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     background: color-mix(in srgb, var(--brand) 9%, transparent);
     font: 600 1rem Georgia, "Times New Roman", serif;
     overflow-x: auto;

@@ -695,9 +695,18 @@ kbd {
         display: none;
     }
 
+    /* Só o ícone: quadrado de 38px com o ícone bem no centro. */
     .install-btn {
         width: 38px;
         padding: 0;
+        gap: 0;
+        justify-content: center;
+    }
+
+    .install-btn > [data-icon] {
+        display: grid;
+        place-items: center;
+        line-height: 0;
     }
 }
 

@@ -121,7 +121,7 @@ html.ui-simples .res-grid { grid-template-columns: minmax(0, 1fr); }
 .passos li.feito { color: var(--text); }
 .passos li.feito b { background: var(--ok); border-color: var(--ok); color: #fff; font-size: 0; }
 .passos li.feito b::after { content: "✓"; font-size: 12px; }
-.passos li.atual { color: var(--text); font-weight: 600; border-color: var(--jogo); box-shadow: inset 3px 0 0 var(--jogo); }
+.passos li.atual { color: var(--text); font-weight: 600; border-color: var(--jogo); }
 .passos li.atual b { background: var(--jogo); border-color: var(--jogo); color: #fff; }
 
 /* ---------- Destaque: números aleatórios ---------- */
