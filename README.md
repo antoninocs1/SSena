@@ -5,7 +5,7 @@ feito com **JavaScript, HTML e CSS puros**, sem frameworks e sem instalação. �
 **SSena 1.02**, escrito em Delphi em 2006 (Salvador-BA), com o mesmo visual de menu do
 [DinoGames](https://github.com/antoninocs1/DinoGames): menu lateral, tema claro/escuro, PWA e modo offline.
 
-**Versão 1.000**
+**Versão 1.002**
 
 ## Jogos
 
@@ -71,7 +71,7 @@ Novidades:
 ## Recursos do app (modelo DinoGames)
 
 - Menu lateral recolhível (gaveta no celular), tema claro/escuro e efeito lanterna
-- Páginas **Sobre**, **Nos apoie** (PIX) e **Outros apps** (PCF e DinoGames)
+- Páginas **Sobre**, **Nos apoie** (PIX) e **Outros apps** (PCF, DinoGames, MathAcs e EvangLar)
 - **Contador de acessos** (Abacus, sem cadastro) e **versão** no rodapé do menu
 - **PWA**: instalar no celular ou computador; funciona offline (service worker)
 - Aviso **Nova versão disponível → Atualizar** e botão ⟳ para limpar cookies/cache

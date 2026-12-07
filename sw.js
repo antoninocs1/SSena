@@ -1,6 +1,6 @@
 // Service worker do SSena: deixa o app disponível offline e permite instalar como app.
 // "npm run versao" aumenta CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "ssena-v1.001";
+const CACHE_VERSION = "ssena-v1.002";
 
 const APP_FILES = [
     "./",
@@ -17,6 +17,7 @@ const APP_FILES = [
     "assets/dino.svg",
     "assets/mathacs.svg",
     "assets/logo-pcf.png",
+    "assets/evanglar.svg",
     "assets/icons/icon-192.png",
     "assets/icons/icon-512.png",
     "assets/icons/icon-maskable-512.png",
