@@ -24,8 +24,8 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.002">
-    <link rel="stylesheet" href="hub/ssena.css?v=1.002">
+    <link rel="stylesheet" href="hub/hub.css?v=1.003">
+    <link rel="stylesheet" href="hub/ssena.css?v=1.003">
 </head>
 <body>
     <div class="app">
@@ -130,6 +130,10 @@
                         <span data-icon="flashlight"></span>
                     </button>
                 </div>
+                <!-- volta à tela inicial (aparece nas outras páginas e nos jogos), para quem não usa o menu ☰ -->
+                <a class="icon-btn btn-inicio" id="btn-inicio" href="./" data-home title="Voltar à tela inicial" aria-label="Voltar à tela inicial" hidden>
+                    <span data-icon="home"></span><span class="inicio-label">Início</span>
+                </a>
             </header>
 
             <section class="home page" id="home">
@@ -669,10 +673,10 @@
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.002"></script>
-    <script src="hub/jogos.js?v=1.002"></script>
-    <script src="hub/probabilidade.js?v=1.002"></script>
-    <script src="hub/hub.js?v=1.002"></script>
-    <script src="hub/matematica.js?v=1.002"></script>
+    <script src="hub/icons.js?v=1.003"></script>
+    <script src="hub/jogos.js?v=1.003"></script>
+    <script src="hub/probabilidade.js?v=1.003"></script>
+    <script src="hub/hub.js?v=1.003"></script>
+    <script src="hub/matematica.js?v=1.003"></script>
 </body>
 </html>

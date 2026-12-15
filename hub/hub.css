@@ -1354,3 +1354,27 @@ kbd {
 
 /* Início: primeira opção do menu, logo abaixo do logo. */
 .sidebar .home-nav { margin-bottom: 14px; }
+
+/* ---------- Botão Início (casinha) no canto direito do topo, fora da tela inicial ---------- */
+.btn-inicio {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    margin-left: 2px;
+    padding: 0 12px;
+    text-decoration: none;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: .92rem;
+    font-weight: 600;
+}
+.btn-inicio[hidden] { display: none; }
+.btn-inicio:hover { filter: brightness(1.08); color: #fff; }
+.btn-inicio svg { width: 1.2em; height: 1.2em; }
+@media (max-width: 420px) {
+    .inicio-label { display: none; }
+    .btn-inicio { padding: 0 9px; }
+}
