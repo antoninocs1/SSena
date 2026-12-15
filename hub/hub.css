@@ -558,10 +558,6 @@ a {
     border: 0;
 }
 
-.game-window:fullscreen {
-    border-radius: 0;
-    border: 0;
-}
 
 .loading {
     position: absolute;
