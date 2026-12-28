@@ -18,8 +18,8 @@ test("modo offline: todos os arquivos da lista existem", () => {
 test("modo offline: todo .js e .css usado está na lista", () => {
     const usados = PAGINAS.flatMap((p) => [...ler(p).matchAll(/(?:src|href)="([^"?:]+\.(?:js|css))/g)]
         .map((m) => path.posix.join(path.posix.dirname(p), m[1])));
-    const capitulos = fs.readdirSync(path.join(RAIZ, "tutorial")).map((f) => `tutorial/${f}`);
-    [...usados, ...capitulos].forEach((f) => assert.ok(APP_FILES.includes(f), `falta em APP_FILES: ${f}`));
+    const tutorial = fs.readdirSync(path.join(RAIZ, "tutorial")).map((f) => `tutorial/${f}`);
+    [...usados, ...tutorial].forEach((f) => assert.ok(APP_FILES.includes(f), `falta em APP_FILES: ${f}`));
 });
 
 test("a versão é a mesma em todos os lugares", () => {

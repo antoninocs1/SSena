@@ -5,8 +5,7 @@
     const raiz = document.documentElement;
     const pagina = document.getElementById("page-tutorial");
 
-    document.getElementById("btn-pdf").addEventListener("click", async () => {
-        if (!(await window.SSENA_TUTORIAL.abrir())) return;   // sem os capítulos não há o que salvar
+    document.getElementById("btn-pdf").addEventListener("click", () => {
         if (typeof window.print === "function") window.print();
         else alert("Este navegador não gera PDF. Abra o SSena no Chrome, Edge, Firefox ou Safari.");
     });

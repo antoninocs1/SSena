@@ -5,7 +5,7 @@ feito com **JavaScript, HTML e CSS puros**, sem frameworks e sem instalação. �
 **SSena 1.02**, escrito em Delphi em 2006 (Salvador-BA), com o mesmo visual de menu do
 [DinoGames](https://github.com/antoninocs1/DinoGames): menu lateral, tema claro/escuro, PWA e modo offline.
 
-**Versão 1.007**
+**Versão 1.008**
 
 ## Jogos
 
@@ -155,7 +155,7 @@ Gerador/conferencia.js # aba Conferência
 Gerador/probabilidades.js # abas Probabilidades e Frequência
 Gerador/mesclar.js    # 🍀 Mesclar
 Gerador/resultados.js # aba Resultados: histórico, estatística, dezenas para jogar, leitura do .xlsx
-tutorial/             # Tutorial de Matemática: tutorial.js, pdf.js (botão “Salvar em PDF”) e um arquivo por capítulo
+tutorial/             # Tutorial de Matemática: tutorial.js (capítulos) e pdf.js (botão “Salvar em PDF”)
 testes/               # testes automáticos (npm test)
 dados/                # resultados oficiais em CSV (Mega-Sena, Quina, Lotofácil)
 Download_de_Resultados/ # planilhas "Download de resultados" da CAIXA (origem dos CSV)
