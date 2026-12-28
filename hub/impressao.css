@@ -1,0 +1,75 @@
+/* Folha impressa e PDF (o mesmo modelo do MathAcs): só o conteúdo da página aberta, sem menu nem botões. */
+
+@page {
+    margin: 14mm;
+}
+
+* {
+    transition: none !important;
+    animation: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+html,
+body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+}
+
+/* O layout da tela rola dentro da janela; no papel o texto corre pelas folhas. */
+.app,
+.main {
+    display: block;
+    height: auto;
+}
+
+.page {
+    overflow: visible;
+    padding: 0;
+}
+
+.page-inner,
+.page-inner.wide {
+    max-width: none;
+}
+
+body > :not(.app),
+.sidebar,
+.topbar,
+.so-tela {
+    display: none !important;
+}
+
+/* ---------- Capítulos ---------- */
+
+.tutorial {
+    font-size: 0.9rem;
+}
+
+.tutorial .tut {
+    margin-top: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.tutorial :is(h2, h3, h4, summary) {
+    break-after: avoid;
+}
+
+.tutorial :is(tr, .formula, .tut-formula) {
+    break-inside: avoid;
+}
+
+.tutorial p {
+    orphans: 3;
+    widows: 3;
+}
+
+/* Sem barra de rolagem no papel: o que é largo quebra a linha. */
+.tutorial .tut-formula {
+    overflow: visible;
+}

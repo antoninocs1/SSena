@@ -33,7 +33,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.006";
+    const APP_VERSION = "1.007";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -56,8 +56,7 @@
         },
     };
 
-    const escapeHtml = (text) =>
-        String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const { escapeHtml } = window.SSENA_UTIL;
 
     // ---------- Ícones ----------
 
@@ -223,6 +222,7 @@
         currentGame = null;
         setGameUi(false);
         showPage(name);
+        if (name === "tutorial") window.SSENA_TUTORIAL?.abrir();
         title.textContent = PAGES[name].title;
         document.title = name === "home" ? "SSena" : `${PAGES[name].title} · SSena`;
         PAGES[name].el.scrollTop = 0;
@@ -390,24 +390,22 @@
 
     // ---------- PWA: modo offline e instalação ----------
 
-    // ---------- Limpar cookies/cache e carregar a versão atual (igual ao PCF) ----------
+    // ---------- Limpar o cache e carregar a versão atual ----------
+    // Só o que é do SSena: PCF, DinoGames, MathAcs e EvangLar ficam no mesmo endereço e dividem caches e cookies.
     const clearCacheAndReload = async () => {
-        if (!confirm("Limpar cookies/cache deste navegador e recarregar a versão atual?")) return;
+        if (!confirm("Limpar o cache do SSena e recarregar a versão atual? Seus cartões continuam salvos.")) return;
         try {
-            document.cookie.split(";").forEach((cookie) => {
-                const name = cookie.split("=")[0].trim();
-                if (name) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-            });
             if (window.caches) {
                 const keys = await caches.keys();
-                await Promise.all(keys.map((key) => caches.delete(key)));
+                await Promise.all(keys.filter((key) => key.startsWith("ssena-")).map((key) => caches.delete(key)));
             }
             if ("serviceWorker" in navigator) {
                 const regs = await navigator.serviceWorker.getRegistrations();
-                await Promise.all(regs.map((reg) => reg.unregister()));
+                const escopo = new URL("./", location.href).href;
+                await Promise.all(regs.filter((reg) => reg.scope === escopo).map((reg) => reg.unregister()));
             }
         } catch (err) {
-            console.warn("[SSena] Falha ao limpar cache/cookies:", err);
+            console.warn("[SSena] Falha ao limpar o cache:", err);
         } finally {
             const url = new URL(window.location.href);
             url.searchParams.set("refresh", Date.now().toString());

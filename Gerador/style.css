@@ -393,7 +393,7 @@ textarea {
 .res-mais .link { font-size: inherit; }
 .res-como { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; background: var(--bg-elev); font-size: 12px; color: var(--text-dim); line-height: 1.5; }
 .res-periodo .campo select { min-width: 200px; }
-.res-como a, .res-fonte a { color: var(--jogo); word-break: break-all; }
+.res-como a { color: var(--jogo); word-break: break-all; }
 .resultados > .btn { justify-self: start; }
 
 /* ---------- Barra de status ---------- */

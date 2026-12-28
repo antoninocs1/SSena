@@ -512,24 +512,6 @@ a {
     font-size: 0.9rem;
 }
 
-.server-warning {
-    max-width: 900px;
-    margin: 32px auto 0;
-    padding: 14px 18px;
-    border-radius: 10px;
-    border: 1px solid var(--warn-border);
-    background: var(--warn-bg);
-    color: var(--warn-text);
-    font-size: 0.9rem;
-    line-height: 1.6;
-}
-
-.server-warning code {
-    background: rgba(0, 0, 0, 0.35);
-    padding: 1px 6px;
-    border-radius: 4px;
-}
-
 /* ---------- Janela do jogo ---------- */
 
 .player {

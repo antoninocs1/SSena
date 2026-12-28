@@ -5,7 +5,7 @@ feito com **JavaScript, HTML e CSS puros**, sem frameworks e sem instalação. �
 **SSena 1.02**, escrito em Delphi em 2006 (Salvador-BA), com o mesmo visual de menu do
 [DinoGames](https://github.com/antoninocs1/DinoGames): menu lateral, tema claro/escuro, PWA e modo offline.
 
-**Versão 1.002**
+**Versão 1.007**
 
 ## Jogos
 
@@ -65,7 +65,7 @@ Novidades:
 - **Tutorial de Matemática**: princípio da contagem, fatorial, arranjo, combinação, Pascal e binômio de Newton,
   probabilidade, distribuição hipergeométrica, apostas múltiplas, PA, PG, valor esperado e os algoritmos do app —
   estatística dos resultados (binomial, desvio padrão, qui-quadrado, atraso geométrico) e os algoritmos do app —
-  cada um com conceito, desenvolvimento teórico, fórmulas, exemplo e o que foi aplicado no SSena, além de exercícios resolvidos
+  cada um com conceito, desenvolvimento teórico, fórmulas, exemplo e o que foi aplicado no SSena, além de exercícios resolvidos. O botão **Salvar em PDF** gera o tutorial inteiro para estudar ou imprimir
 - Compartilhar (WhatsApp), copiar, imprimir, atalhos (Ctrl+Enter gera, Ctrl+F localiza)
 
 ## Recursos do app (modelo DinoGames)
@@ -78,7 +78,7 @@ Novidades:
 - **Versão** no rodapé do menu
 - **PWA**: instalar no celular ou computador; funciona offline (service worker). No Android, se o link
   foi aberto dentro de outro app (WhatsApp, por exemplo), o botão Instalar oferece **Abrir no Chrome** e **Copiar o link**
-- Aviso **Nova versão disponível → Atualizar** e botão ⟳ para limpar cookies/cache
+- Aviso **Nova versão disponível → Atualizar** e botão ⟳ para limpar o cache do SSena
 
 ## Resultados das loterias
 
@@ -107,13 +107,22 @@ npm start          # ou: node server.js
 
 Não há dependências para instalar — o `server.js` usa só o Node.js.
 
+## Testes
+
+```bash
+npm test
+```
+
+Conferem probabilidades, leitura e conferência de cartões, sorteio, os CSV de resultados, a lista de arquivos do
+modo offline e se a versão é a mesma em todos os lugares. Ficam em `testes/` (só o Node.js, sem dependências).
+
 ## Nova versão
 
 ```bash
 npm run versao            # 1.000 -> 1.001 (ou: npm run versao -- 1.100)
 ```
 
-Atualiza a versão do rodapé (`hub/hub.js`), o cache do PWA (`sw.js`) e os `?v=` dos arquivos.
+Atualiza a versão do rodapé (`hub/hub.js`), o cache do PWA (`sw.js`), o README, o `package.json` e os `?v=` dos arquivos.
 
 Os ícones PNG do PWA são gerados por `npm run icones` (Python com Pillow), com o mesmo trevo de `assets/ssena.svg`.
 
@@ -125,16 +134,29 @@ e o app fica em `https://antoninocs1.github.io/SSena/`.
 ## Estrutura
 
 ```
-index.html            # app principal: menu, início, calculadora, tutorial, sobre, nos apoie
+index.html            # app principal: menu, início, calculadora, sobre, nos apoie
 hub/hub.css           # estilos do menu (modelo DinoGames)
 hub/ssena.css         # estilos próprios (calculadora, tutorial, fórmula)
 hub/hub.js            # menu, páginas, tema, PWA, versão e contador de acessos
 hub/jogos.js          # catálogo e regras das loterias
 hub/probabilidade.js  # binomial (BigInt), probabilidade e formatação
 hub/matematica.js     # calculadora (probabilidade, fatorial, Pascal, PA, PG…)
+hub/impressao.css     # folha impressa e PDF do tutorial
+hub/util.js           # funções pequenas compartilhadas
 hub/icons.js          # ícones SVG e trevos de cada jogo
 Gerador/              # o gerador de cartões (abre como Gerador/index.html?jogo=<id>)
+Gerador/gerador.js    # núcleo: estado salvo, configuração, abas e início
+Gerador/calculo.js    # funções puras: dezenas, leitura de cartões, sorteio e análise
+Gerador/armazem.js    # guarda listas grandes de cartões (IndexedDB)
+Gerador/volante.js    # matriz de dezenas e botões de marcar
+Gerador/geracao.js    # geração de cartões e painel 🎲 Números aleatórios
+Gerador/editor.js     # aba Cartões
+Gerador/conferencia.js # aba Conferência
+Gerador/probabilidades.js # abas Probabilidades e Frequência
+Gerador/mesclar.js    # 🍀 Mesclar
 Gerador/resultados.js # aba Resultados: histórico, estatística, dezenas para jogar, leitura do .xlsx
+tutorial/             # Tutorial de Matemática: tutorial.js, pdf.js (botão “Salvar em PDF”) e um arquivo por capítulo
+testes/               # testes automáticos (npm test)
 dados/                # resultados oficiais em CSV (Mega-Sena, Quina, Lotofácil)
 Download_de_Resultados/ # planilhas "Download de resultados" da CAIXA (origem dos CSV)
 assets/               # trevo do SSena, faixas dos jogos e ícones do PWA

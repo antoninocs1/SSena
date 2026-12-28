@@ -12,6 +12,12 @@
         return r;
     };
 
+    /** n! exato. */
+    const fatorial = (n) => { let r = 1n; for (let i = 2; i <= n; i++) r *= BigInt(i); return r; };
+
+    /** Arranjo A(n, p) = n·(n−1)·…·(n−p+1) exato. */
+    const arranjo = (n, p) => { let r = 1n; for (let i = 0; i < p; i++) r *= BigInt(n - i); return r; };
+
     /** Divisão de BigInts como número (funciona mesmo quando os dois passam de 2^53). */
     const ratio = (num, den) => {
         if (den === 0n) return 0;
@@ -63,5 +69,5 @@
         return `${m.replace(".", ",")} × 10${String(Number(e)).replace("-", "⁻").replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d])}%`;
     };
 
-    window.SSENA_PROB = { binom, prob, ratio, fmtInt, fmtShort, fmtUmEm, fmtPct };
+    window.SSENA_PROB = { binom, fatorial, arranjo, prob, ratio, fmtInt, fmtShort, fmtUmEm, fmtPct };
 })();

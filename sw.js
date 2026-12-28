@@ -1,6 +1,6 @@
 // Service worker do SSena: deixa o app disponível offline e permite instalar como app.
 // "npm run versao" aumenta CACHE_VERSION para que os usuários recebam a atualização.
-const CACHE_VERSION = "ssena-v1.006";
+const CACHE_VERSION = "ssena-v1.007";
 
 const APP_FILES = [
     "./",
@@ -8,6 +8,8 @@ const APP_FILES = [
     "manifest.webmanifest",
     "hub/hub.css",
     "hub/ssena.css",
+    "hub/impressao.css",
+    "hub/util.js",
     "hub/hub.js",
     "hub/icons.js",
     "hub/jogos.js",
@@ -29,8 +31,32 @@ const APP_FILES = [
     "assets/jogos/lotomania.png",
     "Gerador/index.html",
     "Gerador/style.css",
-    "Gerador/gerador.js",
+    "Gerador/calculo.js",
+    "Gerador/armazem.js",
+    "Gerador/volante.js",
+    "Gerador/geracao.js",
+    "Gerador/editor.js",
+    "Gerador/conferencia.js",
+    "Gerador/probabilidades.js",
     "Gerador/resultados.js",
+    "Gerador/mesclar.js",
+    "Gerador/gerador.js",
+    "tutorial/tutorial.js",
+    "tutorial/pdf.js",
+    "tutorial/01-contagem.js",
+    "tutorial/02-fatorial.js",
+    "tutorial/03-arranjo.js",
+    "tutorial/04-combinacao.js",
+    "tutorial/05-pascal.js",
+    "tutorial/06-probabilidade.js",
+    "tutorial/07-hiper.js",
+    "tutorial/08-multipla.js",
+    "tutorial/09-pa.js",
+    "tutorial/10-pg.js",
+    "tutorial/11-esperanca.js",
+    "tutorial/12-algoritmos.js",
+    "tutorial/13-estatistica.js",
+    "tutorial/14-exercicios.js",
     "dados/mega-sena.csv",
     "dados/quina.csv",
     "dados/lotofacil.csv",
@@ -44,10 +70,12 @@ self.addEventListener("install", (event) => {
     );
 });
 
+// Apaga só as versões antigas do SSena: os outros apps (PCF, DinoGames, MathAcs, EvangLar) ficam no mesmo
+// endereço e dividem este armazenamento.
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys()
-            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))))
+            .then((keys) => Promise.all(keys.filter((key) => key.startsWith("ssena-") && key !== CACHE_VERSION).map((key) => caches.delete(key))))
             .then(() => self.clients.claim())
     );
 });

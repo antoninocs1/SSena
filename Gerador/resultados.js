@@ -374,7 +374,10 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
         }
         const sorteios = L.map((c) => bits(c.dz));
         const hist = new Map();
-        const melhores = [];
+        let melhores = [];
+        const LISTAR = 30;
+        /** Mantém só os melhores: mais acertos primeiro e, no empate, o concurso mais recente. */
+        const podar = () => { melhores = melhores.sort((x, y) => y.k - x.k || y.n - x.n).slice(0, LISTAR); };
         const premiados = new Set();
         const nomes = new Map(faixas());
         cartoes.forEach((c, ci) => {
@@ -385,12 +388,13 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 hist.set(k, (hist.get(k) || 0) + 1);
                 if (nomes.has(k)) {
                     premiados.add(ci);
-                    if (melhores.length < 200) melhores.push({ k, ci, n: L[si].n, data: L[si].data });
+                    melhores.push({ k, ci, n: L[si].n, data: L[si].data });
+                    if (melhores.length >= 5000) podar();
                 }
             });
         });
-        melhores.sort((x, y) => y.k - x.k || y.n - x.n);
-        confHist = { cartoes: cartoes.length, concursos: L.length, hist, melhores: melhores.slice(0, 30), premiados: premiados.size, de: L[0]?.n, ate: L.at(-1)?.n };
+        podar();
+        confHist = { cartoes: cartoes.length, concursos: L.length, hist, melhores, premiados: premiados.size, de: L[0]?.n, ate: L.at(-1)?.n };
         render();
         $("res-conf")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
@@ -420,7 +424,6 @@ Este arquivo parece ser de outro jogo: abra-o na tela do jogo certo.`, "Importar
                 <button type="button" class="btn avancado" data-acao="exportar" title="Baixar todos os resultados em CSV (Excel)">💾 Baixar CSV</button>
             </div>`;
         const prog = `<p class="res-prog" id="res-prog">${baixando ? "Buscando resultados na CAIXA…" : ""}</p>`;
-        // De onde vêm as planilhas: página do jogo no site da CAIXA → "Download de resultados".
         // De onde vem a planilha: página do jogo no site da CAIXA → "Download de resultados" → 📂 Carregar planilha.
         const fonte = `
             <p class="res-como">${H.pagina

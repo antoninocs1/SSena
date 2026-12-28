@@ -7,13 +7,11 @@
     const games = window.SSENA_JOGOS || [];
     if (!$("page-calculadora")) return;
 
-    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const esc = window.SSENA_UTIL.escapeHtml;
     const int = (el, min = 0, max = Infinity) => Math.min(max, Math.max(min, Math.trunc(Number(el.value) || 0)));
     const real = (el) => (Number.isFinite(Number(el.value)) ? Number(el.value) : 0);
     const nf = (x, d = 6) => (Number.isInteger(x) && Math.abs(x) < 1e15 ? P.fmtInt(x) : Math.abs(x) >= 1e15 || (x !== 0 && Math.abs(x) < 1e-6)
         ? x.toExponential(4).replace(".", ",") : x.toLocaleString("pt-BR", { maximumFractionDigits: d }));
-    const fat = (n) => { let r = 1n; for (let i = 2; i <= n; i++) r *= BigInt(i); return r; };
-    const arr = (n, p) => { let r = 1n; for (let i = 0; i < p; i++) r *= BigInt(n - i); return r; };
     const bigTxt = (b) => {
         const s = b.toString();
         if (s.length <= 30) return P.fmtInt(b);
@@ -61,7 +59,7 @@
     // ---------- 2. Fatorial ----------
     const renderFat = () => {
         const n = int($("fat-n"), 0, 1000);
-        const f = fat(n);
+        const f = P.fatorial(n);
         const passos = n <= 1 ? "1 (por definição, 0! = 1! = 1)" : n <= 12 ? Array.from({ length: n }, (_, i) => n - i).join(" × ") : `${n} × ${n - 1} × ${n - 2} × … × 2 × 1`;
         const stirling = n > 0 ? Math.sqrt(2 * Math.PI * n) * Math.pow(n / Math.E, n) : 1;
         $("fat-out").innerHTML = `
@@ -78,12 +76,12 @@
         if (p > n) { out.innerHTML = `<p class="calc-err">p não pode ser maior que n (C(n, p) = 0).</p>`; return; }
         const q = Math.min(p, n - p);
         const num = q === 0 ? "1" : q <= 6 ? Array.from({ length: q }, (_, i) => n - i).join(" × ") : `${n} × ${n - 1} × … × ${n - q + 1}`;
-        const C = P.binom(n, p), A = arr(n, p);
+        const C = P.binom(n, p), A = P.arranjo(n, p);
         out.innerHTML = `
             <p><b>Combinação</b> (a ordem não importa): C(${n}, ${p}) = ${n}! / (${p}! · ${n - p}!)
                = (${num}) / ${q}! = <strong>${bigTxt(C)}</strong>${C >= 1000n ? ` <small>(${P.fmtShort(C)})</small>` : ""}</p>
             <p><b>Arranjo</b> (a ordem importa): A(${n}, ${p}) = ${n}! / ${n - p}! = <strong>${bigTxt(A)}</strong></p>
-            <p class="calc-note">A(n, p) = C(n, p) × p! → ${bigTxt(A)} = ${bigTxt(C)} × ${P.fmtInt(fat(p))}.
+            <p class="calc-note">A(n, p) = C(n, p) × p! → ${bigTxt(A)} = ${bigTxt(C)} × ${P.fmtInt(P.fatorial(p))}.
             Simetria: C(${n}, ${p}) = C(${n}, ${n - p}).
             ${n >= 1 && p >= 1 ? `Relação de Stifel: C(${n}, ${p}) = C(${n - 1}, ${p - 1}) + C(${n - 1}, ${p}) = ${bigTxt(P.binom(n - 1, p - 1))} + ${bigTxt(P.binom(n - 1, p))}.` : ""}</p>`;
     };
