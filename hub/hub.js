@@ -33,7 +33,7 @@
 
     // Versão do app (mostrada no rodapé do menu). Para publicar uma nova versão rode
     // "npm run versao": ele atualiza este número, o cache do sw.js e os ?v= dos arquivos.
-    const APP_VERSION = "1.004";
+    const APP_VERSION = "1.005";
     // Abre os jogos com ?v= para o navegador não usar arquivos de uma versão antiga.
     const withVersion = (path) => `${path}${path.includes("?") ? "&" : "?"}v=${APP_VERSION}`;
     $("app-version").innerHTML = `<span class="app-version-label">Versão </span>${APP_VERSION}`;
@@ -454,10 +454,13 @@
 
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const appUrl = location.origin + location.pathname;
     const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 
     const syncInstall = () => {
-        const hide = isStandalone();
+        // Aberto direto do arquivo (file://) o navegador não instala: os botões ficam ocultos.
+        const hide = isStandalone() || location.protocol === "file:";
         installBtns.forEach((btn) => (btn.hidden = hide));
         installBox.hidden = hide;
     };
@@ -467,13 +470,33 @@
             ? `<li>Toque no botão <strong>Compartilhar</strong> <span aria-hidden="true">⎋</span> do Safari.</li>
                <li>Escolha <strong>Adicionar à Tela de Início</strong>.</li>
                <li>Confirme em <strong>Adicionar</strong>.</li>`
+            : isAndroid
+            ? `<li>Toque em <strong>Abrir no Chrome</strong>, aqui embaixo.</li>
+               <li>No Chrome, toque de novo em <strong>Instalar</strong> ou no menu <strong>⋮</strong> → <strong>Adicionar à tela inicial</strong>.</li>
+               <li>Confirme em <strong>Instalar</strong>.</li>`
             : `<li>Abra o menu do navegador (<strong>⋮</strong> ou <strong>…</strong>).</li>
                <li>Escolha <strong>Instalar aplicativo</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
                <li>Confirme a instalação.</li>`;
-        $("install-note").textContent = isIos ? "" : "Se a opção não aparecer, use o Chrome, Edge ou Samsung Internet com o site aberto em HTTPS.";
+        $("install-note").textContent = isIos ? "" : isAndroid
+            ? "Se há um ✕ no canto de cima, o SSena está aberto dentro de outro app (WhatsApp, por exemplo), e ali o Android não deixa instalar. Se o botão não funcionar, copie o link e cole no Chrome."
+            : "Se a opção não aparecer, use o Chrome, Edge ou Samsung Internet com o site aberto em HTTPS.";
+        // Android: abre este mesmo endereço no Chrome, saindo da janela de dentro de outro app.
+        const chrome = $("install-chrome");
+        chrome.hidden = $("install-copy").hidden = !isAndroid;
+        $("install-copy").textContent = "Copiar o link";
+        $("install-ok").className = isAndroid ? "btn-ghost" : "btn-primary";
+        if (isAndroid) chrome.href = `intent://${appUrl.replace(/^https?:\/\//, "")}#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end`;
         installModal.hidden = false;
-        $("install-ok").focus();
+        (isAndroid ? chrome : $("install-ok")).focus();
     };
+    $("install-copy").addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(appUrl);
+            $("install-copy").textContent = "Link copiado";
+        } catch {
+            $("install-copy").textContent = "Não foi possível copiar";
+        }
+    });
     const closeInstallSteps = () => (installModal.hidden = true);
     $("install-ok").addEventListener("click", closeInstallSteps);
     installModal.addEventListener("click", (event) => event.target === installModal && closeInstallSteps());
@@ -508,17 +531,41 @@
     // Usa o Abacus (abacus.jasoncameron.dev), um contador gratuito sem cadastro:
     // cada abertura do SSena soma 1 e devolve o total. Sem internet ou com o
     // serviço fora do ar, a linha do contador fica oculta e o resto funciona normal.
+    // Só no site publicado: abrir no computador (arquivo ou localhost) não conta visita.
+    const isPublished = location.protocol !== "file:" && !["localhost", "127.0.0.1"].includes(location.hostname);
     const countVisit = async () => {
-        if (location.protocol === "file:") return;
+        if (!isPublished) return;
         try {
             const res = await fetch("https://abacus.jasoncameron.dev/hit/ssena-app/visits", { cache: "no-store" });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const count = Number((await res.json()).value) || 1;
             $("visit-count-label").textContent = count === 1 ? "1 acesso registrado" : `${count.toLocaleString("pt-BR")} acessos registrados`;
             $("visit-counter").hidden = false;
+            $("visitas").hidden = false;
         } catch (err) {
             console.warn("[SSena] Contador de acessos indisponível:", err.message);
         }
+    };
+
+    // ---------- Flag Counter (visitantes por país) ----------
+    // Servidor e código do contador do SSena, criado em flagcounter.com. Estão no endereço
+    // que o site fornece: https://s05.flagcounter.com/count2/AbCd/... -> "s05/AbCd".
+    // Não repita o do EvangLar, MathAcs, DinoGames ou PCF: os visitantes dos sites se misturariam.
+    // Vazio, o quadro não aparece.
+    const FLAG_COUNTER = "";
+    const flagCounter = () => {
+        if (!FLAG_COUNTER || !isPublished) return;
+        const [server, code] = FLAG_COUNTER.split("/");
+        const base = `https://${server}.flagcounter.com`;
+        const box = $("flag-counter");
+        const img = box.querySelector("img");
+        box.querySelectorAll("a").forEach((a) => (a.href = `${base}/more/${code}/`));
+        // Só aparece quando a imagem chega (sem internet, continua oculto).
+        img.addEventListener("load", () => {
+            box.hidden = false;
+            $("visitas").hidden = false;
+        }, { once: true });
+        img.src = `${base}/count2/${code}/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_10/viewers_0/labels_0/pageviews_0/flags_0/percent_0/`;
     };
 
     // ---------- Letreiro (como o PaintBox do SSena em Delphi) ----------
@@ -535,4 +582,5 @@
     window.addEventListener("popstate", route);
     route();
     countVisit();
+    flagCounter();
 })();

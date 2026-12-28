@@ -24,8 +24,8 @@
             document.documentElement.setAttribute("data-theme", theme);
         })();
     </script>
-    <link rel="stylesheet" href="hub/hub.css?v=1.004">
-    <link rel="stylesheet" href="hub/ssena.css?v=1.004">
+    <link rel="stylesheet" href="hub/hub.css?v=1.005">
+    <link rel="stylesheet" href="hub/ssena.css?v=1.005">
 </head>
 <body>
     <div class="app">
@@ -203,7 +203,17 @@
                         <small class="pwa-install-hint">Instale o SSena no celular ou computador e use como um aplicativo.</small>
                     </div>
 
-                    <p class="visit-counter" id="visit-counter" hidden><span data-icon="eye"></span> <span id="visit-count-label"></span></p>
+                    <!-- visitantes: contador de acessos e Flag Counter (só no site publicado; o código fica em FLAG_COUNTER, no hub/hub.js) -->
+                    <section class="visitas" id="visitas" aria-labelledby="visitas-titulo" hidden>
+                        <h3 class="visitas-titulo" id="visitas-titulo"><span data-icon="eye"></span> Visitantes</h3>
+                        <p class="visit-counter" id="visit-counter" hidden><span id="visit-count-label"></span></p>
+                        <div class="flag-counter" id="flag-counter" hidden>
+                            <a class="flag-quadro" target="_blank" rel="noopener" title="Ver todos os países e estatísticas">
+                                <img alt="Visitantes por país (Flag Counter)" width="230">
+                            </a>
+                            <a class="flag-mais" target="_blank" rel="noopener">Ver todos os países e estatísticas →</a>
+                        </div>
+                    </section>
                     <p class="disclaimer">O SSena não é ligado à CAIXA. Ele organiza e confere apostas e calcula probabilidades, mas não aumenta a chance de ganhar. Jogue com responsabilidade.</p>
                 </div>
             </section>
@@ -593,6 +603,7 @@
                     <p>
                         O SSena funciona offline e pode ser instalado no celular ou no computador.
                         No Android/Chrome use o botão <strong>Instalar</strong> no topo (ou o menu do navegador → “Instalar app”).
+                        Se o link foi aberto dentro de outro app (WhatsApp, por exemplo), o mesmo botão oferece <strong>Abrir no Chrome</strong>.
                         No iPhone/iPad, abra no Safari, toque em <strong>Compartilhar</strong> e depois em
                         <strong>Adicionar à Tela de Início</strong>.
                     </p>
@@ -661,6 +672,8 @@
             <ol class="pwa-steps" id="install-steps"></ol>
             <p class="pwa-note" id="install-note"></p>
             <div class="modal-actions">
+                <a class="btn-primary" id="install-chrome" hidden>Abrir no Chrome</a>
+                <button type="button" class="btn-ghost" id="install-copy" hidden>Copiar o link</button>
                 <button type="button" class="btn-primary" id="install-ok">Entendi</button>
             </div>
         </div>
@@ -671,10 +684,10 @@
         <button class="btn-primary" id="btn-update" type="button">Atualizar</button>
     </div>
 
-    <script src="hub/icons.js?v=1.004"></script>
-    <script src="hub/jogos.js?v=1.004"></script>
-    <script src="hub/probabilidade.js?v=1.004"></script>
-    <script src="hub/hub.js?v=1.004"></script>
-    <script src="hub/matematica.js?v=1.004"></script>
+    <script src="hub/icons.js?v=1.005"></script>
+    <script src="hub/jogos.js?v=1.005"></script>
+    <script src="hub/probabilidade.js?v=1.005"></script>
+    <script src="hub/hub.js?v=1.005"></script>
+    <script src="hub/matematica.js?v=1.005"></script>
 </body>
 </html>

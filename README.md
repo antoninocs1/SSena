@@ -72,8 +72,12 @@ Novidades:
 
 - Menu lateral recolhível (gaveta no celular), tema claro/escuro e efeito lanterna
 - Páginas **Sobre**, **Nos apoie** (PIX) e **Outros apps** (PCF, DinoGames, MathAcs e EvangLar)
-- **Contador de acessos** (Abacus, sem cadastro) e **versão** no rodapé do menu
-- **PWA**: instalar no celular ou computador; funciona offline (service worker)
+- **Visitantes** na tela inicial: contador de acessos (Abacus, sem cadastro) e quadro de visitantes por país
+  (Flag Counter; o código do contador fica em `FLAG_COUNTER`, no `hub/hub.js`; vazio, o quadro não aparece).
+  Só contam no site publicado
+- **Versão** no rodapé do menu
+- **PWA**: instalar no celular ou computador; funciona offline (service worker). No Android, se o link
+  foi aberto dentro de outro app (WhatsApp, por exemplo), o botão Instalar oferece **Abrir no Chrome** e **Copiar o link**
 - Aviso **Nova versão disponível → Atualizar** e botão ⟳ para limpar cookies/cache
 
 ## Resultados das loterias
