@@ -33,7 +33,10 @@
             <div class="mix-linha"><small>🎲 Aleatórias</small><div class="bolas">${lista(aleat)}</div></div>
             <div class="mix-linha"><small>🔥 Mais sorteadas</small><div class="bolas">${lista(quentes)}</div></div>
             <div class="mix-linha mix-esc">
-                <small>Toque para escolher ${k} entre estas ${uniao.length} dezenas${ambos.size ? ` · ★ = nas duas listas (${ambos.size}, já escolhidas)` : ""}</small>
+                <div class="mix-topo">
+                    <small>Toque para escolher ${k} entre estas ${uniao.length} dezenas${ambos.size ? ` · ★ = nas duas listas (${ambos.size}${[...ambos].every((t) => escSet.has(t)) ? ", já escolhidas" : ""})` : ""}</small>
+                    <button type="button" class="btn mini sorte-btn" data-mix="sortear" title="Sorteia ${k} entre estas ${uniao.length} dezenas (troca a escolha atual)"><span class="sorte-ico" aria-hidden="true">🍀</span> Escolher ${k} na sorte</button>
+                </div>
                 <div class="bolas">${uniao.map((t) => `<button type="button" class="bola mix-dz${escSet.has(t) ? " cheia" : ""}${ambos.has(t) ? " ambos" : ""}" data-t="${t}" aria-pressed="${escSet.has(t)}">${t}</button>`).join("")}</div>
             </div>
             <p class="mix-cont${pronto ? " ok" : ""}">${pronto ? `✔ Seu jogo: <strong>${jogo.join(" ")}</strong>` : `<strong>${esc.length}</strong> de ${k} escolhidas`}</p>
@@ -70,7 +73,8 @@
         if (acao === "completar") {
             const resto = [...new Set([...mix.aleat, ...mix.quentes])].filter((t) => !mix.esc.includes(t));
             mix.esc.push(...amostra(resto, mix.k - mix.esc.length));
-        } else if (acao === "limpar") mix.esc = [];
+        } else if (acao === "sortear") mix.esc = amostra([...new Set([...mix.aleat, ...mix.quentes])], mix.k);
+        else if (acao === "limpar") mix.esc = [];
         else if (acao === "novo") { if (!(await novaMescla())) return; }
         else if (acao === "copiar") {
             const ok = await copiar(`SSena — ${JOGO.title} — jogo mesclado: ${jogo().join(";")}`);
