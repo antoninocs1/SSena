@@ -30,7 +30,7 @@
         const lista = (l) => l.map((t) => `<span class="bola${ambos.has(t) ? " ambos" : ""}">${t}</span>`).join("");
         mixCorpo.innerHTML = `
             <p class="dica">${k} dezenas sorteadas agora (🎲) + as ${k} que mais saíram (🔥 ${escapeHtml(mix.desc)}). Escolha ${k} para o seu jogo.</p>
-            <div class="mix-linha"><small>🎲 Aleatórias</small><div class="bolas">${lista(aleat)}</div></div>
+            <div class="mix-linha"><div class="mix-rot"><small>🎲 Aleatórias</small><button type="button" class="btn mini" data-mix="novo" title="Sorteia outras ${k} dezenas aleatórias (recomeça a escolha)">🔄 Outras</button></div><div class="bolas">${lista(aleat)}</div></div>
             <div class="mix-linha"><small>🔥 Mais sorteadas</small><div class="bolas">${lista(quentes)}</div></div>
             <div class="mix-linha mix-esc">
                 <div class="mix-topo">

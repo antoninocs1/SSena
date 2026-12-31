@@ -90,6 +90,9 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; border-left: 4px solid var(--
 .mix-dlg .bola { border-color: var(--jogo); color: var(--jogo); background: transparent; position: relative; font: inherit; font-weight: 700; }
 .mix-dlg .bola.ambos::after { content: "★"; position: absolute; top: -7px; right: -5px; font-size: 10px; color: #eab308; }
 .mix-esc { padding: 10px; border: 1px dashed var(--jogo); border-radius: var(--radius); }
+.mix-rot { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mix-rot small { margin-bottom: 0; }
+.mix-rot .btn.mini { margin-left: 0; }
 .mix-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
 .mix-topo small { flex: 1 1 200px; margin-bottom: 0; }
 .mix-topo .sorte-btn {

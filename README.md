@@ -5,7 +5,7 @@ feito com **JavaScript, HTML e CSS puros**, sem frameworks e sem instalação. �
 **SSena 1.02**, escrito em Delphi em 2006 (Salvador-BA), com o mesmo visual de menu do
 [DinoGames](https://github.com/antoninocs1/DinoGames): menu lateral, tema claro/escuro, PWA e modo offline.
 
-**Versão 1.010**
+**Versão 1.011**
 
 ## Jogos
 
@@ -59,7 +59,7 @@ Novidades:
   **✔ Marcar no volante** ou **✨ Gerar cartões com elas**; no painel 🎲 Números aleatórios, a opção **Ponderado pelo histórico**
   (peso 2^z: cada desvio padrão acima da média dobra a chance da dezena)
 - **🍀 Mesclar** (Mega-Sena, Quina e Lotofácil): sorteia k dezenas, junta com as k que mais saíram no período e você
-  escolhe k entre elas (as que estão nas duas listas já vêm escolhidas) ou toca em **🍀 Escolher k na sorte** → **✔ Marcar no volante** ou **✨ Gerar o cartão**
+  escolhe k entre elas (as que estão nas duas listas já vêm escolhidas) ou toca em **🍀 Escolher k na sorte**; **🔄 Outras** sorteia novas aleatórias → **✔ Marcar no volante** ou **✨ Gerar o cartão**
 - Conferir os cartões em **todos os concursos do período** (quantas vezes cada faixa teria saído × o esperado) ou num concurso só (🎯)
 - **Calculadora**: probabilidade, fatorial, binomial e arranjo, triângulo de Pascal, PA, PG e jogos repetidos, com passo a passo
 - **Tutorial de Matemática**: princípio da contagem, fatorial, arranjo, combinação, Pascal e binômio de Newton,
